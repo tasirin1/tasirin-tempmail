@@ -189,8 +189,13 @@ object OtpExtractor {
                         // sesudah angka bukan satuan bukan-kode
                         // (issue #242): "Pakai 4455 poin" adalah
                         // pernyataan jumlah, bukan perintah kode.
+                        // Hanya spasi/tab pada baris yang sama
+                        // yang dilompati (issue #252): baris baru,
+                        // titik, atau angka lain menghentikan
+                        // pencarian — kata satuan milik pernyataan
+                        // berikutnya tidak ikut menilai.
                         val sesudahAngka = teks.substring(m.range.last + 1)
-                            .dropWhile { !it.isLetter() }
+                            .dropWhile { it == ' ' || it == '\t' }
                             .takeWhile { it.isLetter() }
                             .lowercase(java.util.Locale.ROOT)
                         if (sesudahAngka in kataSatuanBukanKode) continue

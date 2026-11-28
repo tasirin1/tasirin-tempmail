@@ -468,4 +468,17 @@ class OtpExtractorTest {
         // Issue #247: "Type" kata benda, bukan perintah.
         assertNull(OtpExtractor.extract("Kode produk\nType 4455 adalah tipe lama"))
     }
+
+    @Test
+    fun satuanBarisBerikutnyaTidakMembatalkanPerintah() {
+        // Issue #252: kata satuan harus sebaris dengan angka.
+        assertEquals(
+            "4455",
+            OtpExtractor.extract("Kode verifikasi\nGunakan 4455\nPoin Anda bertambah banyak")
+        )
+        assertEquals(
+            "4455",
+            OtpExtractor.extract("Kode verifikasi\nGunakan 4455. 100 poin menanti Anda")
+        )
+    }
 }
