@@ -178,6 +178,11 @@ class DropMailProvider : MailProvider {
         ) {
             return emptyList()
         }
+        // Kolom text (isi penuh) memang diminta di daftar (issue
+        // #174): API GraphQL DropMail tidak menyediakan endpoint
+        // per-email yang terverifikasi, dan sapuan OTP + detail dari
+        // cache bergantung padanya — unduhan penuh adalah desain
+        // layanan ini, diterima apa adanya.
         val json = graphql(
             "query { session(id: \"$sesiId\") { mails { id, fromAddr, headerSubject, text, receivedAt } } }"
         )
@@ -186,7 +191,7 @@ class DropMailProvider : MailProvider {
         val sesi = json.optJSONObject("data")?.optJSONObject("session")
             ?: throw IllegalStateException("DropMail: sesi tidak ditemukan (SESSION_NOT_FOUND)")
         val arr = sesi.optJSONArray("mails")
-        val mentah = ArrayList<Triple<String, MailItem, MailDetail>>()
+        val mentah = ArrayList<Triple<Long, MailItem, MailDetail>>()
         for (i in 0 until (arr?.length() ?: 0)) {
             // Satu elemen rusak dilewati saja (pola issue #109).
             val m = arr?.optJSONObject(i) ?: continue
@@ -199,13 +204,14 @@ class DropMailProvider : MailProvider {
             val item = MailItem(id = idPesan, from = dari, subject = subjek, time = waktu)
             mentah.add(
                 Triple(
-                    mentahWaktu, item,
+                    WaktuIso.keEpochMillis(mentahWaktu), item,
                     MailDetail(from = dari, subject = subjek, date = waktu, text = m.optString("text"))
                 )
             )
         }
-        // Terbaru dulu: receivedAt ISO 8601 UTC dari server sebanding
-        // secara leksikografis.
+        // Terbaru dulu — diurutkan menurut INSTAN terurai, bukan
+        // string mentah (issue #174): perbandingan leksikografis
+        // rapuh terhadap campuran format offset/Z/pecahan detik.
         mentah.sortByDescending { it.first }
         isiTerakhir.gantiSemua(mentah.associate { it.second.id to it.third })
         return mentah.map { it.second }

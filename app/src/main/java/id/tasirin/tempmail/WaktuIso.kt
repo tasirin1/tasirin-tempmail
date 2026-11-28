@@ -44,8 +44,19 @@ internal object WaktuIso {
     // zona (diartikan zona perangkat, pola terakhir warisan
     // Catchmail). Contoh masukan: "2026-11-28T21:10:49.753000+00:00".
     fun urai(iso: String): String {
+        val tanggal = uraiTanggal(iso) ?: return ""
+        return SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).format(tanggal)
+    }
+
+    // Instan sebagai epoch milidetik — untuk PENGURUTAN (issue
+    // #174): membandingkan string ISO mentah secara leksikografis
+    // rapuh terhadap campuran format offset/Z/pecahan. Nilai tidak
+    // sah = Long.MIN_VALUE (tenggelam ke paling lama).
+    fun keEpochMillis(iso: String): Long = uraiTanggal(iso)?.time ?: Long.MIN_VALUE
+
+    private fun uraiTanggal(iso: String): java.util.Date? {
         val mentah = iso.trim()
-        if (mentah.isEmpty()) return ""
+        if (mentah.isEmpty()) return null
         val t = potongPecahan(mentah)
         for (pola in arrayOf(
             "yyyy-MM-dd'T'HH:mm:ss.SSSXXX",
@@ -55,9 +66,18 @@ internal object WaktuIso {
             "yyyy-MM-dd'T'HH:mm:ss.SSS",
             "yyyy-MM-dd'T'HH:mm:ss"
         )) {
-            formatLokal(t, pola, paksaUtc = pola.endsWith("'Z'"))?.let { return it }
+            try {
+                val masuk = SimpleDateFormat(pola, Locale.US)
+                masuk.isLenient = false
+                if (pola.endsWith("'Z'")) {
+                    masuk.timeZone = TimeZone.getTimeZone("UTC")
+                }
+                masuk.parse(t)?.let { return it }
+            } catch (e: Exception) {
+                // Coba pola berikutnya.
+            }
         }
-        return ""
+        return null
     }
 
     // Bentuk tempmail.is: created_at adalah UTC tanpa penanda zona
