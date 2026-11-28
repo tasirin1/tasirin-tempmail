@@ -1,7 +1,6 @@
 package id.tasirin.tempmail
 
 import org.json.JSONArray
-import org.json.JSONObject
 
 // Layanan Restmail (restmail.net) — API JSON tanpa sesi dan tanpa
 // kunci (terverifikasi langsung 2026-11-29, termasuk email uji yang

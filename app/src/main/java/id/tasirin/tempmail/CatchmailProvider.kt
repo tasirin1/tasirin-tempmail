@@ -2,7 +2,6 @@ package id.tasirin.tempmail
 
 import org.json.JSONObject
 import java.net.URLEncoder
-import java.util.Date
 
 // Layanan Catchmail (catchmail.io) — API JSON tanpa sesi dan tanpa
 // kunci (terverifikasi langsung 2026-11-28, termasuk email uji yang
