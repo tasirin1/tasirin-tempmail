@@ -109,12 +109,13 @@ class MailnesiaProvider : MailProvider {
                     idTautan
                 } else {
                     // Item tanpa id tautan tetap bisa dibuka (isinya
-                    // ada di feed) — pakai id sintetis sidik isi:
-                    // hashCode + FNV-1a + panjang tripel (pola
-                    // issue #42/#143/#148).
-                    val tripel = pengirim + "|" + subjek + "|" + tanggal
-                    "tanpa-id-" + tripel.hashCode() + "-" + fnv1a(tripel) +
-                        "-" + tripel.length
+                    // ada di feed) — pakai sidik isi BERSAMA (issue
+                    // #211): tripelnya kini memuat isi juga, supaya
+                    // dua item se-pengirim/subjek/detik dengan isi
+                    // berbeda tidak saling menimpa (kelas #163).
+                    TempMailApi.sidikTanpaId(
+                        pengirim + "|" + subjek + "|" + tanggal + "|" + isi
+                    )
                 }
                 val item = MailItem(id = id, from = pengirim, subject = subjek, time = waktu)
                 hasil.add(
@@ -163,19 +164,6 @@ class MailnesiaProvider : MailProvider {
                 isi == "apos" -> "'"
                 else -> "&" // amp
             }
-        }
-
-        // FNV-1a 32-bit atas teks UTF-8 — komponen sidik kedua yang
-        // strukturnya berbeda dari hashCode polinomial (issue #148);
-        // salinan setempat supaya berkas ini berdiri sendiri seperti
-        // provider lain (aslinya di TempMailApi bersifat private).
-        private fun fnv1a(teks: String): Int {
-            var h = -2128831035 // 0x811C9DC5 sebagai Int bertanda (issue #153)
-            for (b in teks.toByteArray(Charsets.UTF_8)) {
-                h = h xor (b.toInt() and 0xFF)
-                h *= 16777619 // 0x01000193; luapan Int memang sifat FNV
-            }
-            return h
         }
 
         // "Wed, 25 Nov 2026 03:47:01 -0800" (RFC 822 dari RSS) ->
