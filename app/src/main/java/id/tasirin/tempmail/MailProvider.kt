@@ -98,7 +98,10 @@ object Layanan {
         KittenProvider(),
         DropMailProvider(),
         MailnesiaProvider(),
-        CatchmailProvider()
+        CatchmailProvider(),
+        RestmailProvider(),
+        ThrowawayProvider(),
+        MailcatProvider()
     )
 
     fun cari(id: String): MailProvider = semua.firstOrNull { it.id == id } ?: semua[0]
