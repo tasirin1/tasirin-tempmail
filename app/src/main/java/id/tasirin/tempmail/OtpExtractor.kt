@@ -149,6 +149,7 @@ object OtpExtractor {
                     // "Enter 4455") juga kelanjutan — kalimat
                     // perintah itu mengklaim angkanya untuk
                     // pemicu (issue #231, pola #147).
+                    var perintahMenyelamatkan = false
                     var dari = 0
                     while (true) {
                         val nl = jendela.indexOf('\n', dari)
@@ -166,6 +167,9 @@ object OtpExtractor {
                             .filter { it.isNotBlank() }
                         val perintahTunggal = kata.size == 1 &&
                             kata[0].lowercase(java.util.Locale.ROOT) in kataPerintah
+                        if (segmen.any { it.isLetter() } && perintahTunggal) {
+                            perintahMenyelamatkan = true
+                        }
                         if (segmen.any { it.isLetter() } && !perintahTunggal && nl > batas) {
                             batas = nl
                         }
@@ -175,6 +179,16 @@ object OtpExtractor {
                         polaPemicu.find(jendela.substring(batas + 1)) == null
                     ) {
                         continue
+                    }
+                    if (batas < 0 && perintahMenyelamatkan) {
+                        // Penyelamatan perintah hanya sah bila kata
+                        // sesudah angka bukan satuan bukan-kode
+                        // (issue #242): "Pakai 4455 poin" adalah
+                        // pernyataan jumlah, bukan perintah kode.
+                        val sesudahAngka = teks.substring(m.range.last + 1)
+                            .takeWhile { it.isLetter() }
+                            .lowercase(java.util.Locale.ROOT)
+                        if (sesudahAngka in kataSatuanBukanKode) continue
                     }
                 }
             }
@@ -328,6 +342,13 @@ object OtpExtractor {
     private val kataPerintah = setOf(
         "gunakan", "masukkan", "ketik", "pakai", "isikan",
         "enter", "use", "input", "type"
+    )
+
+    // Kata satuan yang membuktikan angka sebelumnya adalah
+    // jumlah, bukan kode (issue #242).
+    private val kataSatuanBukanKode = setOf(
+        "poin", "points", "point", "rupiah", "diskon", "discount",
+        "cashback", "persen", "percent"
     )
 
     // Pemutus ikatan label: batas kalimat, atau baris baru yang

@@ -449,4 +449,12 @@ class OtpExtractorTest {
             OtpExtractor.extract("Kode terkirim\nReferensi:\n4455 adalah nomor referensi")
         )
     }
+
+    @Test
+    fun perintahTidakMenglaimAngkaSatuan() {
+        // Issue #242: kata satuan sesudah angka membatalkan
+        // penyelamatan perintah — itu jumlah, bukan kode.
+        assertNull(OtpExtractor.extract("Kode terkirim\nPakai 4455 poin untuk diskon"))
+        assertNull(OtpExtractor.extract("Your code is ready\nUse 4455 points before Friday"))
+    }
 }
