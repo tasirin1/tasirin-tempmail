@@ -61,7 +61,7 @@ class RestmailProvider : MailProvider {
         } catch (e: Exception) {
             throw IllegalStateException("Restmail: respons bukan JSON (mungkin halaman perantara)")
         }
-        val mentah = ArrayList<Triple<String, MailItem, MailDetail>>()
+        val mentah = ArrayList<Triple<Long, MailItem, MailDetail>>()
         for (i in 0 until arr.length()) {
             // Satu elemen rusak dilewati saja, jangan menggagalkan
             // seluruh pengambilan (pola issue #109/#119).
@@ -69,7 +69,9 @@ class RestmailProvider : MailProvider {
             val dari = pengirimPertama(m.optJSONArray("from"))
             val subjek = m.optString("subject")
             val mentahWaktu = m.optString("date").ifBlank { m.optString("receivedDate") }
-            val waktu = waktuLokal(mentahWaktu)
+            // Satu urai untuk tampilan + kunci urutan (issue
+            // #226, pola uraiDanEpoch #205).
+            val (waktu, epoch) = WaktuIso.uraiDanEpoch(mentahWaktu)
             // messageId bisa kosong pada sebagian pesan; id cadangan
             // memakai sidik isi bersama (issue #163): tanggal+subjek
             // saja bisa bertabrakan antar dua pesan berbeda dan
@@ -83,7 +85,7 @@ class RestmailProvider : MailProvider {
             val item = MailItem(id = idPesan, from = dari, subject = subjek, time = waktu)
             mentah.add(
                 Triple(
-                    mentahWaktu, item,
+                    epoch, item,
                     MailDetail(from = dari, subject = subjek, date = waktu, text = m.optString("text"))
                 )
             )
@@ -91,7 +93,7 @@ class RestmailProvider : MailProvider {
         // Terbaru dulu menurut INSTAN terurai (issue #210, pola
         // #174 di DropMail): perbandingan leksikografis string
         // mentah rapuh terhadap campuran format pecahan/Z.
-        mentah.sortByDescending { WaktuIso.keEpochMillis(it.first) }
+        mentah.sortByDescending { it.first }
         isiTerakhir.gantiSemua(mentah.associate { it.second.id to it.third })
         alamatCache = alamat
         return mentah.map { it.second }
