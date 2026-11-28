@@ -41,6 +41,11 @@ jobs:
       - name: Run unit tests
         run: ./gradlew testDebugUnitTest
 
+      # Lint ikut diperiksa CI (issue #189): temuan lint tidak lagi
+      # menunggu pemeriksaan manual.
+      - name: Run lint
+        run: ./gradlew lintDebug
+
       - name: Archive APK
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
