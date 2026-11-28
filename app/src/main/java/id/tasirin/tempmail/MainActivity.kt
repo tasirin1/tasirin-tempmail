@@ -536,8 +536,15 @@ class MainActivity : AppCompatActivity() {
         if (alamat.isNullOrBlank()) return null
         val domain = alamat.substringAfter("@", "")
         if (domain.isBlank()) return null
+        val daftar = p.domains()
+        // Daftar kosong = kepemilikan tidak bisa diverifikasi
+        // (issue #217): alamat JANGAN dibuang diam-diam — kontrak
+        // provider tanpa sesi (domains() konstan tak-kosong)
+        // dikunci MailProviderKontrakTest supaya pelanggaran
+        // gagal di CI, bukan memakan alamat pengguna.
+        if (daftar.isEmpty()) return alamat
         return alamat.takeIf {
-            p.domains().any { d -> d.equals(domain, ignoreCase = true) }
+            daftar.any { d -> d.equals(domain, ignoreCase = true) }
         }
     }
 
