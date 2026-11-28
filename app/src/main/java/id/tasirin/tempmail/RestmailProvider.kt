@@ -128,8 +128,15 @@ class RestmailProvider : MailProvider {
             }
         }
         fetchInbox(alamat)
-        return isiTerakhir[item.id]
-            ?: throw IllegalStateException("Email tidak ditemukan (mungkin sudah terhapus)")
+        // Pembacaan fallback di bawah kunci + label divalidasi
+        // ulang (issue #250): cache bisa sudah berganti alamat
+        // di sela fetch.
+        synchronized(kunciCache) {
+            if (alamatCache.isBlank() || alamatCache == alamat) {
+                isiTerakhir[item.id]?.let { return it }
+            }
+        }
+        throw IllegalStateException("Email tidak ditemukan (mungkin sudah terhapus)")
     }
 
     companion object {

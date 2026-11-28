@@ -149,10 +149,16 @@ class KittenProvider : MailProvider {
         var region = regionAwal
         if (region == null) {
             // Cadangan pola IsProvider: segarkan daftar (mengisi ulang
-            // peta wilayah) lalu cari lagi.
+            // peta wilayah) lalu cari lagi. Pembacaan kedua di bawah
+            // kunci yang sama + penjaga divalidasi ulang (issue
+            // #249): peta bisa sudah berganti alamat di sela fetch.
             fetchInbox(alamat)
-            region = refWilayah[item.id]
-                ?: throw IllegalStateException("Email tidak ditemukan (mungkin sudah terhapus)")
+            region = synchronized(kunciWilayah) {
+                if (alamatWilayah.isNotBlank() && alamatWilayah != alamat) {
+                    throw IllegalStateException("Alamat sudah berganti")
+                }
+                refWilayah[item.id]
+            } ?: throw IllegalStateException("Email tidak ditemukan (mungkin sudah terhapus)")
         }
         val hasil = HttpSesi().get("$BASE/getHtml?region=${enc(region)}&key=${enc(item.id)}")
         if (hasil.kode !in 200..299) {
