@@ -25,12 +25,16 @@ class CatchmailProviderTest : TesZonaUtc() {
     fun alamatAcakMengikutiDomainPilihan() {
         repeat(25) {
             val alamat = p.alamatAcak(null)
-            assertEquals("catchmail.io", alamat.substringAfter("@"))
+            // Tanpa pilihan: domain ACAK dari daftar resmi
+            // (issue #228, seragam dengan PlusProvider).
+            assertTrue(alamat.substringAfter("@") in CatchmailProvider.DOMAINS)
             assertTrue(alamat.substringBefore("@").isNotEmpty())
         }
         assertEquals("zeppost.com", p.alamatAcak("zeppost.com").substringAfter("@"))
-        // Pilihan domain sisa layanan lain jatuh ke domain utama.
-        assertEquals("catchmail.io", p.alamatAcak("mailto.plus").substringAfter("@"))
+        // Pilihan domain sisa layanan lain jatuh ke domain acak resmi.
+        assertTrue(
+            p.alamatAcak("mailto.plus").substringAfter("@") in CatchmailProvider.DOMAINS
+        )
     }
 
     @Test
