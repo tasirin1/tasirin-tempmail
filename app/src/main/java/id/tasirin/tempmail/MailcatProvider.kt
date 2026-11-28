@@ -182,7 +182,16 @@ class MailcatProvider : MailProvider {
             // token mati (issue #209): buktikan dulu lewat daftar
             // inbox — token yang sama di sana. Kotak sehat tidak
             // dibuang hanya karena satu 403.
-            val probe = http.get("$BASE/inbox", headerToken())
+            // Kegagalan jaringan pada probe dibungkus pesan
+            // ramah (issue #224) — IOException mentah tidak
+            // boleh bocor dari fetchDetail.
+            val probe = try {
+                http.get("$BASE/inbox", headerToken())
+            } catch (e: java.io.IOException) {
+                throw IllegalStateException(
+                    "Mailcat: jaringan terganggu saat memeriksa kotak", e
+                )
+            }
             if (probe.kode in 200..299) {
                 throw IllegalStateException(
                     "Mailcat: akses ditolak sesaat (HTTP 403), coba lagi"

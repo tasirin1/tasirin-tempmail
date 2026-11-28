@@ -169,9 +169,18 @@ class ThrowawayProvider : MailProvider {
             // membuangnya hanya karena satu pesan hilang akan
             // mengorbankan semua email lain + mengganti alamat
             // yang sedang ditunggu pengguna.
-            val probe = http.get(
-                "$BASE/mailboxes/${TempMailApi.encPath(kotakId)}/messages"
-            )
+            // Kegagalan jaringan pada probe dibungkus pesan
+            // ramah (issue #224) — IOException mentah tidak
+            // boleh bocor dari fetchDetail.
+            val probe = try {
+                http.get(
+                    "$BASE/mailboxes/${TempMailApi.encPath(kotakId)}/messages"
+                )
+            } catch (e: java.io.IOException) {
+                throw IllegalStateException(
+                    "ThrowawayMail: jaringan terganggu saat memeriksa kotak", e
+                )
+            }
             if (probe.kode in 200..299) {
                 throw IllegalStateException(
                     "Email tidak ditemukan (mungkin sudah terhapus)"
