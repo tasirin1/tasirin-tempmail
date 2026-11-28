@@ -1,9 +1,6 @@
 package id.tasirin.tempmail
 
 import org.json.JSONObject
-import java.text.SimpleDateFormat
-import java.util.Locale
-import java.util.TimeZone
 
 // Layanan tempmail.is — API JSON di api.tempamail.com (terverifikasi
 // langsung 2026-11-25). Berbasis "klien": satu uuid klien memiliki
@@ -347,19 +344,13 @@ class IsProvider : MailProvider {
         // Batas panjang daftar gabungan delta (issue #86).
         private const val BATAS_DAFTAR = 100
 
-        // created_at dari server adalah UTC (akhiran Z) — tampilkan dalam
-        // zona waktu perangkat pengguna, bukan UTC mentah (issue #54).
-        // Gagal urai: kembalikan potongan mentah seperti perilaku lama.
-        internal fun waktuLokal(mentah: String): String {
-            return try {
-                val masuk = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.US)
-                masuk.timeZone = TimeZone.getTimeZone("UTC")
-                val tanggal = masuk.parse(mentah.take(19)) ?: return mentah.replace("T", " ").take(16)
-                SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).format(tanggal)
-            } catch (e: Exception) {
-                mentah.replace("T", " ").take(16)
-            }
-        }
+        // created_at dari server adalah UTC (akhiran Z) — tampilkan
+        // dalam zona waktu perangkat pengguna, bukan UTC mentah
+        // (issue #54). Penguraian lewat parser bersama yang ketat
+        // (issue #171): dulu longgar (tanggal mustahil digulirkan ke
+        // tanggal lain) dan gagal-urai menampilkan potongan UTC
+        // mentah seolah waktu lokal; kini nilai tidak sah = kosong.
+        internal fun waktuLokal(mentah: String): String = WaktuIso.uraiUtc(mentah)
         private const val BASE = "https://api.tempamail.com/webapp"
         // UUID aplikasi web tempmail.is — terbaca dari konfigurasi publik
         // situsnya sendiri, sama seperti yang dipakai peramban pengunjung.
