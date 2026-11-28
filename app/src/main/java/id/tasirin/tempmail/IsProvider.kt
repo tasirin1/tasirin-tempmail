@@ -192,6 +192,9 @@ class IsProvider : MailProvider {
         daftarPesan.clear()
         idDikenal.clear()
         isiTerakhir.kosongkan()
+        // Cache domain milik klien lama (issue #160): domain_id-nya
+        // tidak boleh ikut terkirim bersama uuid klien baru.
+        daftarDomain = emptyList()
     }
 
     override fun fetchInbox(alamat: String): List<MailItem> = synchronized(kunciSesi) {
