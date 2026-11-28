@@ -338,10 +338,12 @@ object OtpExtractor {
 
     // Kata kerja perintah tunggal pembuka baris nilai — kalimat
     // perintah yang langsung memerintah angka sesudahnya
-    // mengklaim angka itu untuk pemicu (issue #231).
+    // mengklaim angka itu untuk pemicu (issue #231). "type" dan
+    // "input" TIDAK ikut: keduanya dwifungsi kata benda yang
+    // lazim membuka baris data (issue #247).
     private val kataPerintah = setOf(
         "gunakan", "masukkan", "ketik", "pakai", "isikan",
-        "enter", "use", "input", "type"
+        "enter", "use"
     )
 
     // Kata satuan yang membuktikan angka sebelumnya adalah
