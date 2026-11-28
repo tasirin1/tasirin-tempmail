@@ -206,7 +206,9 @@ class NowProvider : MailProvider {
             } else {
                 m.opt("id").toString()
             }
-            val waktu = m.optString("date").ifBlank { m.optString("received_at") }
+            val waktu = waktuTampil(
+                m.optString("date").ifBlank { m.optString("received_at") }
+            )
             hasilList.add(MailItem(id = idPesan, from = dari, subject = subjek, time = waktu))
             isiBaru[idPesan] = MailDetail(
                 from = dari,
@@ -236,5 +238,12 @@ class NowProvider : MailProvider {
 
     companion object {
         private const val BASE = "https://tempmail.now"
+
+        // Waktu server dinormalkan ke tampilan lokal seperti semua
+        // provider lain (issue #206); bentuk yang tidak dikenal
+        // parser ditampilkan apa adanya (perilaku lama) daripada
+        // dikosongkan. internal supaya terkunci tes unit.
+        internal fun waktuTampil(mentah: String): String =
+            WaktuIso.urai(mentah).ifBlank { mentah }
     }
 }

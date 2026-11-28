@@ -33,4 +33,13 @@ class NowProviderTest {
         assertNull(p.alamatServer())
         assertEquals("now", p.id)
     }
+
+    @Test
+    fun waktuTampilMenormalkanIsoDanMenjagaBentukAsing() {
+        // Issue #206: stempel ISO UTC tampil sebagai waktu lokal
+        // (runner dipatok UTC oleh patok zona berkas ini); bentuk
+        // tak dikenal lolos apa adanya.
+        assertEquals("2026-11-28 21:10", NowProvider.waktuTampil("2026-11-28T21:10:49Z"))
+        assertEquals("kemarin sore", NowProvider.waktuTampil("kemarin sore"))
+    }
 }
