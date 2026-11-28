@@ -20,9 +20,15 @@ android {
             val storeFileProp = project.findProperty("storeFile") as String?
             if (storeFileProp != null) {
                 storeFile = file(storeFileProp)
-                storePassword = project.findProperty("storePassword") as String?
+                // Kata sandi dari properti -P atau environment
+                // (issue #191): CI memakai env supaya secret tidak
+                // tampil sebagai argumen proses Gradle.
+                storePassword = (project.findProperty("storePassword") as String?)
+                    ?: System.getenv("STORE_PASSWORD")
                 keyAlias = project.findProperty("keyAlias") as String?
-                keyPassword = project.findProperty("keyPassword") as String?
+                keyPassword = (project.findProperty("keyPassword") as String?)
+                    ?: System.getenv("KEY_PASSWORD")
+                    ?: System.getenv("STORE_PASSWORD")
                 // Keystore proyek berformat PKCS12 (dibuat dengan OpenSSL,
                 // tersimpan sebagai secret GitHub — tidak pernah di repo).
                 storeType = "PKCS12"

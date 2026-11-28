@@ -33,13 +33,15 @@ jobs:
       - name: Decode keystore dari secret
         run: echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > /tmp/keystore.p12
 
+      # Kata sandi keystore lewat environment (issue #191), bukan
+      # argumen -P yang terbaca dari daftar proses/log verbose.
       - name: Build release + unit test
+        env:
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
         run: >
           ./gradlew assembleRelease testDebugUnitTest
           -PstoreFile=/tmp/keystore.p12
-          -PstorePassword=${{ secrets.STORE_PASSWORD }}
           -PkeyAlias=tasirin-tempmail
-          -PkeyPassword=${{ secrets.STORE_PASSWORD }}
 
       - name: Terbitkan GitHub Release
         env:
