@@ -62,8 +62,28 @@ class MailnesiaProvider : MailProvider {
     private var alamatDimintaTerakhir: String = ""
 
     override fun fetchInbox(alamat: String): List<MailItem> {
+        val (items, peta) = ambilInboxLengkap(alamat)
+        terbitkan(alamat, peta)
+        return items
+    }
+
+    // Terbitkan cache+label di bawah gerbang generasi (#240).
+    private fun terbitkan(alamat: String, peta: Map<String, MailDetail>) {
+        synchronized(kunciCache) {
+            if (alamat == alamatDimintaTerakhir) {
+                isiTerakhir.gantiSemua(peta)
+                alamatCache = alamat
+            }
+        }
+    }
+
+    // Ambil daftar + peta isi tanpa menerbitkan apa pun;
+    // fetchDetail memakai peta hasil ambilnya SENDIRI (#258).
+    private fun ambilInboxLengkap(
+        alamat: String
+    ): Pair<List<MailItem>, Map<String, MailDetail>> {
         val lokal = alamat.substringBefore("@").trim()
-        if (lokal.isEmpty()) return emptyList()
+        if (lokal.isEmpty()) return emptyList<MailItem>() to emptyMap()
         // Generasi disetel SESUDAH validasi (issue #251): alamat
         // lokal kosong tidak boleh menekan penerbitan fetch sah.
         alamatDimintaTerakhir = alamat
@@ -80,14 +100,8 @@ class MailnesiaProvider : MailProvider {
             throw IllegalStateException("Mailnesia: respons bukan RSS (mungkin halaman perantara)")
         }
         val pasangan = uraiRss(hasil.body)
-        synchronized(kunciCache) {
-            // Gerbang generasi (issue #240).
-            if (alamat == alamatDimintaTerakhir) {
-                isiTerakhir.gantiSemua(pasangan.associate { it.first.id to it.second })
-                alamatCache = alamat
-            }
-        }
-        return pasangan.map { it.first }
+        return pasangan.map { it.first } to
+            pasangan.associate { it.first.id to it.second }
     }
 
     override fun fetchDetail(alamat: String, item: MailItem): MailDetail {
@@ -99,18 +113,13 @@ class MailnesiaProvider : MailProvider {
                 isiTerakhir[item.id]?.let { return it }
             }
         }
-        // Cadangan pola IsProvider/Kitten: segarkan daftar (mengisi
-        // ulang cache isi) lalu cari lagi.
-        fetchInbox(alamat)
-        // Pembacaan fallback di bawah kunci + label divalidasi
-        // ulang (issue #250): cache bisa sudah berganti alamat
-        // di sela fetch.
-        synchronized(kunciCache) {
-            if (alamatCache.isBlank() || alamatCache == alamat) {
-                isiTerakhir[item.id]?.let { return it }
-            }
-        }
-        throw IllegalStateException("Email tidak ditemukan (mungkin sudah terhapus)")
+        // Cadangan: segarkan daftar lalu cari di peta hasil
+        // ambil SENDIRI (issue #258), bukan membaca ulang cache
+        // yang penerbitannya bisa ditekan gerbang generasi.
+        val (_, petaSendiri) = ambilInboxLengkap(alamat)
+        terbitkan(alamat, petaSendiri)
+        return petaSendiri[item.id]
+            ?: throw IllegalStateException("Email tidak ditemukan (mungkin sudah terhapus)")
     }
 
     companion object {
