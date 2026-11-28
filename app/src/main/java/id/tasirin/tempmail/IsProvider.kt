@@ -147,7 +147,12 @@ class IsProvider : MailProvider {
                 }
             }
             daftarDomain = hasil
-            domainSudahDiambil = true
+            // Hasil KOSONG tidak ditandai sudah diambil (issue
+            // #204): jawaban kosong sesaat (glitch server) tidak
+            // boleh lengket seumur sesi — panggilan berikutnya
+            // mencoba lagi. Yang dicache hanya daftar berisi,
+            // sesuai maksud #176.
+            domainSudahDiambil = hasil.isNotEmpty()
         }
         daftarDomain.map { it.second }
     }
