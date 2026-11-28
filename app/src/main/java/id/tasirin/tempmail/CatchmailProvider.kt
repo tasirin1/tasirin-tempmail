@@ -62,7 +62,11 @@ class CatchmailProvider : MailProvider {
         } catch (e: Exception) {
             throw IllegalStateException("Catchmail: respons bukan JSON (mungkin halaman perantara)")
         }
-        val arr = root.optJSONArray("messages") ?: return emptyList()
+        // Field daftar hilang dari respons 200 = format berubah /
+        // objek error — laporkan sebagai gangguan, jangan ditelan
+        // jadi "inbox kosong" selamanya (issue #177).
+        val arr = root.optJSONArray("messages")
+            ?: throw IllegalStateException("Catchmail: respons tidak lengkap dari server")
         val hasilAkhir = ArrayList<MailItem>()
         for (i in 0 until arr.length()) {
             // Satu elemen rusak dilewati saja, jangan menggagalkan

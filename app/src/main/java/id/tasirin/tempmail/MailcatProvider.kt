@@ -125,7 +125,10 @@ class MailcatProvider : MailProvider {
         }
         val hasil = http.get("$BASE/inbox", headerToken())
         if (hasil.kode !in 200..299) throw IllegalStateException("Mailcat: HTTP ${hasil.kode}")
-        val arr = uraiJson(hasil.body).optJSONArray("data") ?: return emptyList()
+        // Field daftar hilang dari respons 200 = gangguan, bukan
+        // inbox kosong (issue #177).
+        val arr = uraiJson(hasil.body).optJSONArray("data")
+            ?: throw IllegalStateException("Mailcat: respons tidak lengkap dari server")
         val hasilAkhir = ArrayList<MailItem>()
         for (i in 0 until arr.length()) {
             // Satu elemen rusak dilewati saja (pola issue #109).
