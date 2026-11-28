@@ -457,4 +457,15 @@ class OtpExtractorTest {
         assertNull(OtpExtractor.extract("Kode terkirim\nPakai 4455 poin untuk diskon"))
         assertNull(OtpExtractor.extract("Your code is ready\nUse 4455 points before Friday"))
     }
+
+    @Test
+    fun perintahBertandaBacaDanKataBendaInggris() {
+        // Issue #248: label perintah bertitik dua tetap dikenali.
+        assertEquals(
+            "4455",
+            OtpExtractor.extract("Kode verifikasi\nGunakan: 4455 untuk masuk.")
+        )
+        // Issue #247: "Type" kata benda, bukan perintah.
+        assertNull(OtpExtractor.extract("Kode produk\nType 4455 adalah tipe lama"))
+    }
 }
