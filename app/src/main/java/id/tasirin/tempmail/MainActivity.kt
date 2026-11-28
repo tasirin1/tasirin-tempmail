@@ -460,6 +460,11 @@ class MainActivity : AppCompatActivity() {
                     runOnUiThread {
                         if (token == tokenBuat) sedangBuat = false
                         if (gen != generasiBuat || p !== providerAktif) return@runOnUiThread
+                        // Activity yang sudah mati (rotasi) tidak
+                        // menulis prefs/clipboard lagi (issue #168) —
+                        // penjaga yang sama seperti callback domain
+                        // (issue #67) dan callback detail (issue #3).
+                        if (isFinishing || isDestroyed) return@runOnUiThread
                         cobaBuatLagi = 0
                         setEmail(baru)
                         // Rotasi langsung menyalin alamat baru — tidak
@@ -470,6 +475,7 @@ class MainActivity : AppCompatActivity() {
                     runOnUiThread {
                         if (token == tokenBuat) sedangBuat = false
                         if (gen != generasiBuat || p !== providerAktif) return@runOnUiThread
+                        if (isFinishing || isDestroyed) return@runOnUiThread
                         if (alamatSekarang.isBlank()) {
                             tvEmail.text = "(gagal menyiapkan alamat)"
                             // Pemulihan otomatis terbatas (issue #98):
