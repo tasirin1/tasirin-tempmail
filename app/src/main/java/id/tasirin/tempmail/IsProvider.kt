@@ -218,7 +218,14 @@ class IsProvider : MailProvider {
                 // TIDAK boleh membuang alamat yang sehat.
                 val kodeHttp = Regex("HTTP (\\d+)").find(e.message ?: "")
                     ?.groupValues?.get(1)?.toIntOrNull()
-                if (kodeHttp == 401 || kodeHttp == 403 || kodeHttp == 404) {
+                // Penolakan berbentuk {error} berstatus HTTP 200 juga
+                // bisa berarti uuid mati (issue #159): pesannya tidak
+                // memuat kode HTTP, jadi dikenali dari awalan pesan
+                // post(). Satu percobaan ulang dengan klien baru
+                // membuktikan bedanya — penolakan isi yang sah akan
+                // gagal lagi dengan pesan yang sama dan dilempar.
+                val ditolakIsi = (e.message ?: "").startsWith("tempmail.is menolak:")
+                if (kodeHttp == 401 || kodeHttp == 403 || kodeHttp == 404 || ditolakIsi) {
                     resetKlien()
                     try {
                         val hasilBaru = ambilInboxSekali(alamat, dariPemulihan = true)
