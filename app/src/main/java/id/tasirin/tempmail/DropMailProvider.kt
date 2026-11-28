@@ -200,11 +200,12 @@ class DropMailProvider : MailProvider {
             val dari = m.optString("fromAddr")
             val subjek = m.optString("headerSubject")
             val mentahWaktu = m.optString("receivedAt")
-            val waktu = waktuLokal(mentahWaktu)
+            // Satu kali urai untuk tampilan + kunci urutan (issue #205).
+            val (waktu, epoch) = WaktuIso.uraiDanEpoch(mentahWaktu)
             val item = MailItem(id = idPesan, from = dari, subject = subjek, time = waktu)
             mentah.add(
                 Triple(
-                    WaktuIso.keEpochMillis(mentahWaktu), item,
+                    epoch, item,
                     MailDetail(from = dari, subject = subjek, date = waktu, text = m.optString("text"))
                 )
             )

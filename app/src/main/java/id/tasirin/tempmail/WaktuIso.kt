@@ -43,9 +43,15 @@ internal object WaktuIso {
     // ISO 8601 dengan zona: offset (+00:00), Zulu (Z), atau tanpa
     // zona (diartikan zona perangkat, pola terakhir warisan
     // Catchmail). Contoh masukan: "2026-11-28T21:10:49.753000+00:00".
-    fun urai(iso: String): String {
-        val tanggal = uraiTanggal(iso) ?: return ""
-        return SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).format(tanggal)
+    fun urai(iso: String): String = uraiDanEpoch(iso).first
+
+    // Urai SEKALI untuk dua kebutuhan (issue #205): teks tampilan
+    // lokal + epoch pengurutan dari satu Date yang sama — pemanggil
+    // yang butuh keduanya tidak mengurai stempel yang sama dua kali.
+    fun uraiDanEpoch(iso: String): Pair<String, Long> {
+        val tanggal = uraiTanggal(iso) ?: return "" to Long.MIN_VALUE
+        return SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).format(tanggal) to
+            tanggal.time
     }
 
     // Instan sebagai epoch milidetik — untuk PENGURUTAN (issue
