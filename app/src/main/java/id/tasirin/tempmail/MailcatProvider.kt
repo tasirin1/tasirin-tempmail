@@ -93,30 +93,21 @@ class MailcatProvider : MailProvider {
             alamatDariServer = alamatAktif
             return@synchronized emptyList()
         }
-        // Satu kali pemulihan — hanya untuk token ditolak
-        // (HTTP 401/403). Kegagalan lain dilempar apa adanya TANPA
-        // merusak sesi (pola issue #80).
-        try {
-            ambilInboxSekali(alamat, dariPemulihan = false)
-        } catch (e: IllegalStateException) {
-            val pesan = e.message ?: ""
-            val kode = Regex("HTTP (\\d+)").find(pesan)
-                ?.groupValues?.get(1)?.toIntOrNull()
-            if (kode != 401 && kode != 403) throw e
-            resetKotak()
-            try {
-                val hasilBaru = ambilInboxSekali(alamat, dariPemulihan = true)
-                if (alamatAktif.isNotBlank() && alamatAktif != alamat) {
-                    alamatDariServer = alamatAktif
-                }
-                hasilBaru
-            } catch (e2: Exception) {
-                if (alamatAktif.isNotBlank() && alamatAktif != alamat) {
-                    alamatDariServer = alamatAktif
-                }
-                throw e2
-            }
-        }
+        // Satu kali pemulihan lewat kerangka bersama (issue
+        // #212) — hanya untuk token ditolak (HTTP 401/403), kode
+        // diekstrak pengekstrak bersama. Kegagalan lain dilempar
+        // apa adanya TANPA merusak sesi (pola issue #80).
+        PemulihanSesi.jalankan(
+            alamatDiminta = alamat,
+            sinyalMati = { e ->
+                val kode = PemulihanSesi.kodeHttp(e.message)
+                kode == 401 || kode == 403
+            },
+            reset = { resetKotak() },
+            alamatAktif = { alamatAktif },
+            laporAlamatBaru = { alamatDariServer = it },
+            ambil = { dariPemulihan -> ambilInboxSekali(alamat, dariPemulihan) }
+        )
     }
 
     // Wajib dipanggil sambil memegang kunciSesi.

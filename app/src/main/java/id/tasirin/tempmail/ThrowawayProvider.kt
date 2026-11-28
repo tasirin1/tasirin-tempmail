@@ -101,30 +101,18 @@ class ThrowawayProvider : MailProvider {
             alamatDariServer = alamatAktif
             return@synchronized emptyList()
         }
-        // Satu kali pemulihan — hanya untuk kotak mati (HTTP 404).
-        // Kegagalan jaringan dan HTTP lain dilempar apa adanya
-        // TANPA merusak sesi (pola issue #80).
-        try {
-            ambilInboxSekali(alamat, dariPemulihan = false)
-        } catch (e: IllegalStateException) {
-            // Kode diekstrak sebagai angka lewat pengekstrak bersama
-            // (issue #183) — kemarin keputusan pulih bergantung pada
-            // substring "HTTP 404" di teks pesan gabungan.
-            if (PemulihanSesi.kodeHttp(e.message) != 404) throw e
-            resetKotak()
-            try {
-                val hasilBaru = ambilInboxSekali(alamat, dariPemulihan = true)
-                if (alamatAktif.isNotBlank() && alamatAktif != alamat) {
-                    alamatDariServer = alamatAktif
-                }
-                hasilBaru
-            } catch (e2: Exception) {
-                if (alamatAktif.isNotBlank() && alamatAktif != alamat) {
-                    alamatDariServer = alamatAktif
-                }
-                throw e2
-            }
-        }
+        // Satu kali pemulihan lewat kerangka bersama (issue
+        // #212) — hanya untuk kotak mati (HTTP 404). Kegagalan
+        // jaringan dan HTTP lain dilempar apa adanya TANPA
+        // merusak sesi (pola issue #80).
+        PemulihanSesi.jalankan(
+            alamatDiminta = alamat,
+            sinyalMati = { e -> PemulihanSesi.kodeHttp(e.message) == 404 },
+            reset = { resetKotak() },
+            alamatAktif = { alamatAktif },
+            laporAlamatBaru = { alamatDariServer = it },
+            ambil = { dariPemulihan -> ambilInboxSekali(alamat, dariPemulihan) }
+        )
     }
 
     // Wajib dipanggil sambil memegang kunciSesi.
