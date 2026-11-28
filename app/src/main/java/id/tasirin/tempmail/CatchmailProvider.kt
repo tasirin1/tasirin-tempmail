@@ -66,23 +66,28 @@ class CatchmailProvider : MailProvider {
         // jadi "inbox kosong" selamanya (issue #177).
         val arr = root.optJSONArray("messages")
             ?: throw IllegalStateException("Catchmail: respons tidak lengkap dari server")
-        val hasilAkhir = ArrayList<MailItem>()
+        // Urutan dijamin dari sisi aplikasi (issue #215): urutan
+        // mentah API tidak pernah terverifikasi, jadi daftar
+        // diurutkan menurut instan terurai seperti provider lain.
+        val mentah = ArrayList<Pair<Long, MailItem>>()
         for (i in 0 until arr.length()) {
             // Satu elemen rusak dilewati saja, jangan menggagalkan
             // seluruh pengambilan (pola issue #109/#119).
             val m = arr.optJSONObject(i) ?: continue
             val idPesan = m.optString("id")
             if (idPesan.isBlank()) continue
-            hasilAkhir.add(
-                MailItem(
+            val mentahWaktu = m.optString("date")
+            mentah.add(
+                WaktuIso.keEpochMillis(mentahWaktu) to MailItem(
                     id = idPesan,
                     from = bersihkanPengirim(m.optString("from")),
                     subject = m.optString("subject"),
-                    time = waktuLokal(m.optString("date"))
+                    time = waktuLokal(mentahWaktu)
                 )
             )
         }
-        return hasilAkhir
+        mentah.sortByDescending { it.first }
+        return mentah.map { it.second }
     }
 
     override fun fetchDetail(alamat: String, item: MailItem): MailDetail {
