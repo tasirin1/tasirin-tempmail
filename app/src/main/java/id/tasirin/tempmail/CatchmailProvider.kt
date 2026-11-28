@@ -77,12 +77,16 @@ class CatchmailProvider : MailProvider {
             val idPesan = m.optString("id")
             if (idPesan.isBlank()) continue
             val mentahWaktu = m.optString("date")
+            // Satu urai untuk tampilan + kunci urutan (issue
+            // #225, pola uraiDanEpoch #205) — sebelumnya stempel
+            // diurai dua kali per pesan.
+            val (tampil, epoch) = WaktuIso.uraiDanEpoch(mentahWaktu)
             mentah.add(
-                WaktuIso.keEpochMillis(mentahWaktu) to MailItem(
+                epoch to MailItem(
                     id = idPesan,
                     from = bersihkanPengirim(m.optString("from")),
                     subject = m.optString("subject"),
-                    time = waktuLokal(mentahWaktu)
+                    time = tampil
                 )
             )
         }
