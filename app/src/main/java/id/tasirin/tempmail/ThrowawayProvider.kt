@@ -175,11 +175,28 @@ class ThrowawayProvider : MailProvider {
             "$BASE/mailboxes/${TempMailApi.encPath(kotakId)}/messages/${TempMailApi.encPath(item.id)}"
         )
         if (hasil.kode == 404) {
-            // Kotak kedaluwarsa (umur ±10 menit) — pulihkan seperti
-            // fetchInbox (issue #161): buang kotak mati, buat kotak
-            // baru, laporkan alamatnya ke UI. Isi email lama memang
-            // sudah hilang bersama kotaknya; sampaikan itu dengan
-            // jelas, bukan error mentah "HTTP 404".
+            // Bedakan kotak mati dari pesan yang hilang saja
+            // (issue #202): tanya daftar pesan kotak yang sama —
+            // kotak yang masih hidup menjawab 2xx di sana, dan
+            // membuangnya hanya karena satu pesan hilang akan
+            // mengorbankan semua email lain + mengganti alamat
+            // yang sedang ditunggu pengguna.
+            val probe = http.get(
+                "$BASE/mailboxes/${TempMailApi.encPath(kotakId)}/messages"
+            )
+            if (probe.kode in 200..299) {
+                throw IllegalStateException(
+                    "Email tidak ditemukan (mungkin sudah terhapus)"
+                )
+            }
+            if (probe.kode != 404) {
+                throw IllegalStateException("ThrowawayMail: HTTP ${probe.kode}")
+            }
+            // Kotak memang mati (kedaluwarsa, umur ±10 menit) —
+            // pulihkan seperti fetchInbox (issue #161): buang kotak
+            // mati, buat kotak baru, laporkan alamatnya ke UI. Isi
+            // email lama memang sudah hilang bersama kotaknya;
+            // sampaikan itu dengan jelas, bukan error mentah.
             resetKotak()
             try {
                 pastikanKotak()
