@@ -141,6 +141,8 @@ class NowProvider : MailProvider {
         // Panggilan untuk alamat yang sudah ditinggalkan dijawab kosong
         // (issue #44) — jangan sentuh sesi untuk alamat basi.
         if (alamat.isNotBlank() && alamatAktif.isNotBlank() && alamat != alamatAktif) {
+            // Laporkan alamat aktif (issue #232, pola #201).
+            alamatDariServer = alamatAktif
             return@synchronized emptyList()
         }
         // Satu kali pemulihan sesi — HANYA untuk penolakan sesi oleh
@@ -173,6 +175,8 @@ class NowProvider : MailProvider {
         if (!dariPemulihan && alamatDiminta.isNotBlank() && alamatAktif.isNotBlank() &&
             alamatAktif != alamatDiminta
         ) {
+            // Laporkan alamat aktif (issue #232, pola #201).
+            alamatDariServer = alamatAktif
             return emptyList()
         }
         val hasil = http.get("$BASE/fetch_emails")

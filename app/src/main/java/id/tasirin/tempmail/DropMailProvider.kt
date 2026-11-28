@@ -143,6 +143,8 @@ class DropMailProvider : MailProvider {
         // Panggilan untuk alamat yang sudah ditinggalkan dijawab
         // kosong (pola issue #44) — jangan sentuh sesi untuk alamat basi.
         if (alamat.isNotBlank() && alamatAktif.isNotBlank() && alamat != alamatAktif) {
+            // Laporkan alamat aktif (issue #232, pola #201).
+            alamatDariServer = alamatAktif
             return@synchronized emptyList()
         }
         // Satu kali pemulihan — HANYA untuk penolakan sesi/token oleh
@@ -176,6 +178,8 @@ class DropMailProvider : MailProvider {
         if (!dariPemulihan && alamatDiminta.isNotBlank() && alamatAktif.isNotBlank() &&
             alamatAktif != alamatDiminta
         ) {
+            // Laporkan alamat aktif (issue #232, pola #201).
+            alamatDariServer = alamatAktif
             return emptyList()
         }
         // Kolom text (isi penuh) memang diminta di daftar (issue

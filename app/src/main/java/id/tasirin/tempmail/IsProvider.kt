@@ -213,6 +213,9 @@ class IsProvider : MailProvider {
         // hasil alamat baru ke alamat lama. Alamat kosong (awal mulai)
         // dan keadaan belum ada alamat aktif tetap dilayani.
         if (alamat.isNotBlank() && alamatAktif.isNotBlank() && alamat != alamatAktif) {
+            // Laporkan alamat aktif (issue #232, pola #201):
+            // tanpa laporan, UI macet di alamat yang diminta.
+            alamatDariServer = alamatAktif
             emptyList()
         } else {
             // Satu kali pemulihan klien: penolakan sesi dari server
@@ -252,6 +255,8 @@ class IsProvider : MailProvider {
         if (!dariPemulihan && alamatDiminta.isNotBlank() && alamatAktif.isNotBlank() &&
             alamatAktif != alamatDiminta
         ) {
+            // Laporkan alamat aktif (issue #232, pola #201).
+            alamatDariServer = alamatAktif
             return emptyList()
         }
         val json = post(
