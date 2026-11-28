@@ -180,11 +180,17 @@ class MailcatProvider : MailProvider {
         if (hasil.kode !in 200..299) throw IllegalStateException("Mailcat: HTTP ${hasil.kode}")
         val email = uraiJson(hasil.body).optJSONObject("data")?.optJSONObject("email")
             ?: throw IllegalStateException("Mailcat: respons tidak lengkap dari server")
+        // Cadangan HTML seperti ThrowawayProvider (issue #178):
+        // email yang isinya hanya HTML tidak boleh tampil kosong.
+        val teks = email.optString("text").takeIf { it.isNotBlank() }
+            ?: email.optString("html").takeIf { it.isNotBlank() }
+                ?.let { TempMailApi.htmlToText(it) }
+            ?: ""
         MailDetail(
             from = email.optString("from"),
             subject = email.optString("subject"),
             date = waktuLokal(email.optString("receivedAt")),
-            text = email.optString("text")
+            text = teks
         )
     }
 
