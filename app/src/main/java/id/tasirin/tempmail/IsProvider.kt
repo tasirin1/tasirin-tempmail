@@ -288,7 +288,7 @@ class IsProvider : MailProvider {
             // menggagalkan SELURUH pengambilan dan bocor ke pengguna
             // (issue #119). Pola dua fase menjaga sisanya tetap aman.
             val m = try {
-                arr!!.getJSONObject(i)
+                arr.getJSONObject(i)
             } catch (e: Exception) {
                 continue
             }
