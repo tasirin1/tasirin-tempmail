@@ -114,11 +114,26 @@ object OtpExtractor {
                 val jendela = m.value
                     .substring(cocokPemicu.range.last + 1)
                     .dropLast(v.length)
+                // Pemicu kode pos: frasa di awal kecocokan, atau ekor
+                // "zip/postal" tepat sebelum kecocokan (pola #122).
+                val sebelum = teks.substring(maxOf(0, m.range.first - 12), m.range.first)
                 val pemicuKodePos = listOfNotNull(
                     polaKodePos.find(m.value),
                     polaKodePosInggris.find(m.value)
-                ).any { it.range.first == 0 }
-                if (!pemicuKodePos && adaBatasKalimat(jendela)) continue
+                ).any { it.range.first == 0 } ||
+                    polaEkorInggris.containsMatchIn(sebelum)
+                if (!pemicuKodePos) {
+                    // Lewati HANYA bila sesudah batas kalimat terakhir
+                    // tidak ada pemicu lain: bila ada ("... . Your
+                    // code: 4455"), angka itu milik pemicu berikutnya
+                    // (pola issue #122), bukan nomor kalimat lain.
+                    val batas = posisiBatasKalimat(jendela).lastOrNull()
+                    if (batas != null &&
+                        polaPemicu.find(jendela.substring(batas + 1)) == null
+                    ) {
+                        continue
+                    }
+                }
             }
             // Tahun sesudah kata pemicu bukan kode — lewati, cari berikutnya.
             if (v.length == 4 && v.toInt() in 1900..2099) continue
@@ -198,10 +213,16 @@ object OtpExtractor {
     // ikut tertelan pada ambang 4 — singkatan 3 huruf ditanggung
     // daftar singkatan. Kalimat yang berakhir dengan kata 2 huruf
     // adalah sisa yang diterima.
-    private fun adaBatasKalimat(teks: String): Boolean {
+    private fun adaBatasKalimat(teks: String): Boolean =
+        posisiBatasKalimat(teks).isNotEmpty()
+
+    // Posisi semua batas kalimat sungguhan di teks (aturan
+    // struktural yang sama dengan adaBatasKalimat).
+    private fun posisiBatasKalimat(teks: String): List<Int> {
+        val hasil = ArrayList<Int>()
         for (i in teks.indices) {
             when (teks[i]) {
-                '!', '?' -> return true
+                '!', '?' -> hasil.add(i)
                 '.' -> {
                     val sb = StringBuilder()
                     var j = i - 1
@@ -227,21 +248,21 @@ object OtpExtractor {
                     ) {
                         k++
                     }
-                    if (k >= teks.length) return true
+                    if (k >= teks.length) hasil.add(i)
                     val berikut = teks[k]
                     if (berikut == '\n' || berikut.isUpperCase() || berikut.isDigit()) {
-                        return true
+                        hasil.add(i)
                     }
                     // Kalimat baru berhuruf kecil (gaya email
                     // informal) ikut dihitung bila kata sebelumnya
                     // panjang (>=5 huruf): singkatan sepanjang itu
                     // yang diikuti kata kecil jauh lebih jarang
                     // daripada kalimat informal (issue #150).
-                    if (berikut.isLowerCase() && kata.length >= 5) return true
+                    if (berikut.isLowerCase() && kata.length >= 5) hasil.add(i)
                 }
             }
         }
-        return false
+        return hasil
     }
 
     // Kata penghubung pembuka baris nilai — kelanjutan label,
