@@ -343,23 +343,23 @@ class IsProvider : MailProvider {
             ?: throw IllegalStateException("Email tidak ditemukan (mungkin sudah terhapus)")
     }
 
-    // created_at dari server adalah UTC (akhiran Z) — tampilkan dalam
-    // zona waktu perangkat pengguna, bukan UTC mentah (issue #54).
-    // Gagal urai: kembalikan potongan mentah seperti perilaku lama.
-    private fun waktuLokal(mentah: String): String {
-        return try {
-            val masuk = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.US)
-            masuk.timeZone = TimeZone.getTimeZone("UTC")
-            val tanggal = masuk.parse(mentah.take(19)) ?: return mentah.replace("T", " ").take(16)
-            SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).format(tanggal)
-        } catch (e: Exception) {
-            mentah.replace("T", " ").take(16)
-        }
-    }
-
     companion object {
         // Batas panjang daftar gabungan delta (issue #86).
         private const val BATAS_DAFTAR = 100
+
+        // created_at dari server adalah UTC (akhiran Z) — tampilkan dalam
+        // zona waktu perangkat pengguna, bukan UTC mentah (issue #54).
+        // Gagal urai: kembalikan potongan mentah seperti perilaku lama.
+        internal fun waktuLokal(mentah: String): String {
+            return try {
+                val masuk = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.US)
+                masuk.timeZone = TimeZone.getTimeZone("UTC")
+                val tanggal = masuk.parse(mentah.take(19)) ?: return mentah.replace("T", " ").take(16)
+                SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).format(tanggal)
+            } catch (e: Exception) {
+                mentah.replace("T", " ").take(16)
+            }
+        }
         private const val BASE = "https://api.tempamail.com/webapp"
         // UUID aplikasi web tempmail.is — terbaca dari konfigurasi publik
         // situsnya sendiri, sama seperti yang dipakai peramban pengunjung.
