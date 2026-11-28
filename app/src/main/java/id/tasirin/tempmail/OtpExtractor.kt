@@ -139,15 +139,37 @@ object OtpExtractor {
                     // adaPemutusIkatan #141/#152).
                     val batasTitik = posisiBatasKalimat(jendela).lastOrNull() ?: -1
                     var batas = batasTitik
-                    val nl = jendela.lastIndexOf('\n')
-                    if (nl > batas) {
-                        var sesudah = jendela.substring(nl + 1).trim()
-                        val kataPertama = sesudah
-                            .takeWhile { it.isLetter() }.lowercase()
+                    // Nilai SETIAP baris baru (issue #233), bukan
+                    // hanya yang terakhir: segmen sesudah baris
+                    // baru (sampai baris baru berikut / akhir
+                    // jendela) menentukan. Segmen kosong / kata
+                    // penghubung tunggal = kelanjutan (#219);
+                    // kata kerja perintah tunggal yang langsung
+                    // memerintah angka ini ("Gunakan 4455",
+                    // "Enter 4455") juga kelanjutan — kalimat
+                    // perintah itu mengklaim angkanya untuk
+                    // pemicu (issue #231, pola #147).
+                    var dari = 0
+                    while (true) {
+                        val nl = jendela.indexOf('\n', dari)
+                        if (nl < 0) break
+                        val ujung = jendela.indexOf('\n', nl + 1)
+                            .let { if (it < 0) jendela.length else it }
+                        var segmen = jendela.substring(nl + 1, ujung).trim()
+                        val kataPertama = segmen
+                            .takeWhile { it.isLetter() }
+                            .lowercase(java.util.Locale.ROOT)
                         if (kataPertama in penghubungBaris) {
-                            sesudah = sesudah.substring(kataPertama.length).trim()
+                            segmen = segmen.substring(kataPertama.length).trim()
                         }
-                        if (sesudah.any { it.isLetter() }) batas = nl
+                        val kata = segmen.split(Regex("\\s+"))
+                            .filter { it.isNotBlank() }
+                        val perintahTunggal = kata.size == 1 &&
+                            kata[0].lowercase(java.util.Locale.ROOT) in kataPerintah
+                        if (segmen.any { it.isLetter() } && !perintahTunggal && nl > batas) {
+                            batas = nl
+                        }
+                        dari = nl + 1
                     }
                     if (batas >= 0 &&
                         polaPemicu.find(jendela.substring(batas + 1)) == null
@@ -298,6 +320,14 @@ object OtpExtractor {
     // bukan kalimat baru (issue #152).
     private val penghubungBaris = setOf(
         "adalah", "is", "ialah", "yaitu", "yakni", "namely"
+    )
+
+    // Kata kerja perintah tunggal pembuka baris nilai — kalimat
+    // perintah yang langsung memerintah angka sesudahnya
+    // mengklaim angka itu untuk pemicu (issue #231).
+    private val kataPerintah = setOf(
+        "gunakan", "masukkan", "ketik", "pakai", "isikan",
+        "enter", "use", "input", "type"
     )
 
     // Pemutus ikatan label: batas kalimat, atau baris baru yang

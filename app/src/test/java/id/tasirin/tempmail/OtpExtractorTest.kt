@@ -426,4 +426,27 @@ class OtpExtractorTest {
             OtpExtractor.extract("Kode verifikasi:\nadalah 4455")
         )
     }
+
+    @Test
+    fun kalimatPerintahSesudahBarisBaruMenglaimKode() {
+        // Issue #231: kata kerja tunggal langsung sebelum angka
+        // adalah kelanjutan pemicu, bukan kalimat lain.
+        assertEquals(
+            "4455",
+            OtpExtractor.extract("Kode Verifikasi\nGunakan 4455 untuk masuk.")
+        )
+        assertEquals(
+            "4455",
+            OtpExtractor.extract("Verification code\nEnter 4455 within minutes")
+        )
+    }
+
+    @Test
+    fun barisBaruPemutusLebihAwalTetapDinilai() {
+        // Issue #233: pemutus pada baris baru pertama tidak
+        // tertutup segmen label-nilai kosong di baris terakhir.
+        assertNull(
+            OtpExtractor.extract("Kode terkirim\nReferensi:\n4455 adalah nomor referensi")
+        )
+    }
 }
