@@ -43,7 +43,11 @@ class MailnesiaProvider : MailProvider {
     // ambil inbox, bukan clear()+isi ulang.
     private val isiTerakhir = KotakIsi()
 
+    // Alamat pemilik cache isi saat ini (issue #213).
+    private var alamatCache: String = ""
+
     override fun fetchInbox(alamat: String): List<MailItem> {
+        alamatCache = alamat
         val lokal = alamat.substringBefore("@").trim()
         if (lokal.isEmpty()) return emptyList()
         // Instance HttpSesi per panggilan seperti tempmail.plus
@@ -64,7 +68,12 @@ class MailnesiaProvider : MailProvider {
     }
 
     override fun fetchDetail(alamat: String, item: MailItem): MailDetail {
-        isiTerakhir[item.id]?.let { return it }
+        // Cache hanya dilayani untuk alamat pemiliknya (issue
+        // #213): tanpa kunci alamat, isi alamat lama bisa tampil
+        // sesudah pengguna berganti alamat.
+        if (alamatCache.isBlank() || alamatCache == alamat) {
+            isiTerakhir[item.id]?.let { return it }
+        }
         // Cadangan pola IsProvider/Kitten: segarkan daftar (mengisi
         // ulang cache isi) lalu cari lagi.
         fetchInbox(alamat)

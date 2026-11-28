@@ -40,7 +40,11 @@ class RestmailProvider : MailProvider {
         return "$namaBersih@$domain"
     }
 
+    // Alamat pemilik cache isi saat ini (issue #213).
+    private var alamatCache: String = ""
+
     override fun fetchInbox(alamat: String): List<MailItem> {
+        alamatCache = alamat
         val nama = alamat.substringBefore("@")
         val hasil = HttpSesi().get("$BASE/mail/${TempMailApi.encPath(nama)}")
         if (hasil.kode !in 200..299) {
@@ -89,7 +93,12 @@ class RestmailProvider : MailProvider {
     }
 
     override fun fetchDetail(alamat: String, item: MailItem): MailDetail {
-        isiTerakhir[item.id]?.let { return it }
+        // Cache hanya dilayani untuk alamat pemiliknya (issue
+        // #213): tanpa kunci alamat, isi alamat lama bisa tampil
+        // sesudah pengguna berganti alamat.
+        if (alamatCache.isBlank() || alamatCache == alamat) {
+            isiTerakhir[item.id]?.let { return it }
+        }
         fetchInbox(alamat)
         return isiTerakhir[item.id]
             ?: throw IllegalStateException("Email tidak ditemukan (mungkin sudah terhapus)")
