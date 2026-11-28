@@ -83,22 +83,16 @@ class MailcatProvider : MailProvider {
         throw IllegalStateException("mailcat.ai tidak mendukung nama sendiri")
     }
 
-    // Vonis 403 (issue #221): penolakan token dari API berbentuk
-    // JSON problem-details; 403 gerbang bot/rate-limit berbentuk
-    // HTML/teks. Hanya yang pertama bukti token mati — gerbang
-    // yang memblokir seluruh host akan menjawab 403 di SEMUA
-    // jalur, jadi probe dua-jalur saja tidak cukup membedakan.
+    // Vonis 403 (issue #221, diperkuat #235/#243/#254):
+    // penolakan token dari API berbentuk JSON problem-details
+    // dengan URL type khas "mailcat.ai/errors/..."; 403 gerbang
+    // bot/rate-limit berbentuk HTML/teks atau JSON generik.
+    // Hanya penanda gabungan host+path itu bukti token mati —
+    // field generik RFC 7807 (status/title) dan nama host polos
+    // sama-sama bisa muncul di body gerbang.
     private fun penolakanApi(body: String): Boolean {
-        // Diperkuat (issue #235): gerbang pun bisa menjawab JSON,
-        // jadi wajib ada tanda problem-details khas API (field
-        // status/title atau tautan /errors/) — bukan sekadar '{'.
         val b = body.trimStart()
-        // Hanya penanda KHAS Mailcat yang diterima (issue #243):
-        // "status"/"title" adalah field generik problem-details
-        // RFC 7807 yang juga dipakai gerbang — tautan /errors/
-        // dari URL type layanan ini yang membedakan.
-        return b.startsWith("{") &&
-            (b.contains("/errors/") || b.contains("mailcat.ai"))
+        return b.startsWith("{") && b.contains("mailcat.ai/errors")
     }
 
     override fun fetchInbox(alamat: String): List<MailItem> = synchronized(kunciSesi) {
