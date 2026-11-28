@@ -410,4 +410,20 @@ class OtpExtractorTest {
             )
         )
     }
+
+    @Test
+    fun barisBaruLabelNilaiDanSubjekIsiBukanBatas() {
+        // Issue #219 (regresi #216): angka yang memulai baris
+        // berikutnya adalah kelanjutan pemicu — bukan milik
+        // kalimat lain.
+        assertEquals(
+            "4455",
+            OtpExtractor.extract("Kode verifikasi Anda\n4455 berlaku 5 menit.")
+        )
+        assertEquals("4455", OtpExtractor.extract("Kode:\n4455"))
+        assertEquals(
+            "4455",
+            OtpExtractor.extract("Kode verifikasi:\nadalah 4455")
+        )
+    }
 }

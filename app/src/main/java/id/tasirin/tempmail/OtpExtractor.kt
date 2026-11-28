@@ -128,10 +128,27 @@ object OtpExtractor {
                     // 4455"), angka itu milik pemicu berikutnya
                     // (pola issue #122), bukan nomor kalimat lain.
                     // Batas = batas kalimat tanda-baca ATAU baris
-                    // baru (issue #216): email teks polos sering
-                    // memisahkan kalimat hanya dengan baris baru.
+                    // baru (issue #216) — tetapi baris baru hanya
+                    // pemutus bila ada kata nyata antara baris baru
+                    // dan angka (issue #219): angka yang MEMULAI
+                    // baris berikutnya adalah kelanjutan label/
+                    // subjek (termasuk sambungan buatan subjek+isi
+                    // MainActivity dan bentuk label-nilai "Kode:\n
+                    // 4455"), dan kata penghubung tunggal sesudah
+                    // baris baru juga kelanjutan (semantik
+                    // adaPemutusIkatan #141/#152).
                     val batasTitik = posisiBatasKalimat(jendela).lastOrNull() ?: -1
-                    val batas = maxOf(batasTitik, jendela.lastIndexOf('\n'))
+                    var batas = batasTitik
+                    val nl = jendela.lastIndexOf('\n')
+                    if (nl > batas) {
+                        var sesudah = jendela.substring(nl + 1).trim()
+                        val kataPertama = sesudah
+                            .takeWhile { it.isLetter() }.lowercase()
+                        if (kataPertama in penghubungBaris) {
+                            sesudah = sesudah.substring(kataPertama.length).trim()
+                        }
+                        if (sesudah.any { it.isLetter() }) batas = nl
+                    }
                     if (batas >= 0 &&
                         polaPemicu.find(jendela.substring(batas + 1)) == null
                     ) {
