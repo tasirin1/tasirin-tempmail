@@ -95,6 +95,10 @@ class ThrowawayProvider : MailProvider {
         // Panggilan untuk alamat yang sudah ditinggalkan dijawab
         // kosong (pola issue #44).
         if (alamat.isNotBlank() && alamatAktif.isNotBlank() && alamat != alamatAktif) {
+            // Jawaban kosong WAJIB disertai laporan alamat aktif
+            // (issue #201): tanpa itu UI macet selamanya di alamat
+            // mati sesudah pemulihan detail yang gagal di tengah.
+            alamatDariServer = alamatAktif
             return@synchronized emptyList()
         }
         // Satu kali pemulihan — hanya untuk kotak mati (HTTP 404).
@@ -129,6 +133,9 @@ class ThrowawayProvider : MailProvider {
         if (!dariPemulihan && alamatDiminta.isNotBlank() && alamatAktif.isNotBlank() &&
             alamatAktif != alamatDiminta
         ) {
+            // Kotak baru saja dibuat diam-diam untuk alamat yang
+            // berbeda dari yang diminta — laporkan (issue #201).
+            alamatDariServer = alamatAktif
             return emptyList()
         }
         val hasil = http.get("$BASE/mailboxes/${TempMailApi.encPath(kotakId)}/messages")
@@ -174,7 +181,16 @@ class ThrowawayProvider : MailProvider {
             // sudah hilang bersama kotaknya; sampaikan itu dengan
             // jelas, bukan error mentah "HTTP 404".
             resetKotak()
-            pastikanKotak()
+            try {
+                pastikanKotak()
+            } catch (e: Exception) {
+                // Kotak pengganti belum bisa dibuat (issue #201):
+                // sampaikan jelas; polling berikutnya membuat kotak
+                // dan melaporkannya lewat alamatServer().
+                throw IllegalStateException(
+                    "Email tidak ditemukan (kotak sudah kedaluwarsa; alamat baru belum bisa dibuat, coba lagi)"
+                )
+            }
             if (alamatAktif.isNotBlank() && alamatAktif != alamat) {
                 alamatDariServer = alamatAktif
             }
