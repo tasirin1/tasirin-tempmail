@@ -193,9 +193,20 @@ object OtpExtractor {
                         // yang dilompati (issue #252): baris baru,
                         // titik, atau angka lain menghentikan
                         // pencarian — kata satuan milik pernyataan
-                        // berikutnya tidak ikut menilai.
-                        val sesudahAngka = teks.substring(m.range.last + 1)
+                        // berikutnya tidak ikut menilai. Satu
+                        // pemisah tanda baca wajar (bukan titik)
+                        // boleh dilewati (issue #264): "4455,
+                        // poin", "4455 (poin)", "4455 — poin".
+                        val sesudahMentah = teks.substring(m.range.last + 1)
                             .dropWhile { it == ' ' || it == '\t' }
+                        val sesudahPisah =
+                            if (sesudahMentah.firstOrNull() in pemisahSatuan) {
+                                sesudahMentah.substring(1)
+                                    .dropWhile { it == ' ' || it == '\t' }
+                            } else {
+                                sesudahMentah
+                            }
+                        val sesudahAngka = sesudahPisah
                             .takeWhile { it.isLetter() }
                             .lowercase(java.util.Locale.ROOT)
                         // Sufiks posesif dilepas (issue #253):
@@ -364,6 +375,11 @@ object OtpExtractor {
         "gunakan", "masukkan", "ketik", "pakai", "isikan",
         "enter", "use"
     )
+
+    // Satu pemisah tanda baca yang boleh berdiri di antara
+    // angka dan kata satuannya (issue #264). Titik TIDAK ikut:
+    // titik adalah batas kalimat (issue #252).
+    private val pemisahSatuan = setOf(',', ':', ';', '(', '—', '–')
 
     // Kata satuan yang membuktikan angka sebelumnya adalah
     // jumlah, bukan kode (issue #242).

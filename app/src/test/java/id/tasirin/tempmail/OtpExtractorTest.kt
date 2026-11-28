@@ -481,4 +481,17 @@ class OtpExtractorTest {
             OtpExtractor.extract("Kode verifikasi\nGunakan 4455. 100 poin menanti Anda")
         )
     }
+
+    @Test
+    fun satuanTerpisahTandaBacaTetapDikenali() {
+        // Issue #264: satu pemisah tanda baca wajar (bukan
+        // titik) tidak menyembunyikan kata satuan.
+        assertNull(OtpExtractor.extract("Kode terkirim\nPakai 4455, poin untuk ditukar"))
+        assertNull(OtpExtractor.extract("Kode terkirim\nPakai 4455 (poin) reward Anda"))
+        // Titik tetap batas kalimat (issue #252): kode sah.
+        assertEquals(
+            "4455",
+            OtpExtractor.extract("Kode verifikasi\nGunakan 4455. 100 poin menanti Anda")
+        )
+    }
 }
