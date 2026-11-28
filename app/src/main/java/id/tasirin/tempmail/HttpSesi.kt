@@ -131,7 +131,12 @@ class HttpSesi {
                     val asal = URL(url)
                     val tujuan = URL(asal, lokasi)
                     if (tujuan.host == asal.host) {
-                        return kirimSekali("GET", tujuan.toString(), null, null, emptyMap(), sisaAlihan - 1)
+                        // Header pemanggil ikut diteruskan (issue
+                        // #172): alihan hanya ke host yang sama, jadi
+                        // meneruskan header aman — kemarin header
+                        // dibuang dan permintaan lanjutan ditolak
+                        // tanpa penjelasan.
+                        return kirimSekali("GET", tujuan.toString(), null, null, headerTambahan, sisaAlihan - 1)
                     }
                 }
             }
