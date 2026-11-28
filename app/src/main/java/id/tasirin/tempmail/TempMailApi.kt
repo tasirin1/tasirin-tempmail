@@ -91,8 +91,7 @@ object TempMailApi {
             val idMentah = idString(m.opt("mail_id"))
             val idPesan = if (idMentah.isBlank()) {
                 val tripel = dari + "|" + subjek + "|" + waktu
-                "tanpa-id-" + tripel.hashCode() + "-" + fnv1a(tripel) +
-                    "-" + tripel.length
+                sidikTanpaId(tripel)
             } else {
                 idMentah
             }

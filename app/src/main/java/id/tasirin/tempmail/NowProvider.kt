@@ -202,7 +202,7 @@ class NowProvider : MailProvider {
             // (isi email bisa tertukar) — pakai kunci pengganti dari
             // sidik isi email itu sendiri (issue #42).
             val idPesan = if (m.isNull("id")) {
-                "tanpa-id-" + (dari + "|" + subjek + "|" + m.optString("body")).hashCode()
+                TempMailApi.sidikTanpaId(dari + "|" + subjek + "|" + m.optString("body"))
             } else {
                 m.opt("id").toString()
             }

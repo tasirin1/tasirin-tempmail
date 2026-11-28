@@ -292,7 +292,7 @@ class IsProvider : MailProvider {
             // Kursor delta hanya maju untuk id numerik sungguhan.
             val idNum = m.optLong("id")
             val idPesan = if (m.isNull("id")) {
-                "tanpa-id-" + (dari + "|" + subjek + "|" + m.optString("body")).hashCode()
+                TempMailApi.sidikTanpaId(dari + "|" + subjek + "|" + m.optString("body"))
             } else {
                 idNum.toString()
             }
