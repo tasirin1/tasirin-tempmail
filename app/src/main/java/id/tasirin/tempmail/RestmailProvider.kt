@@ -66,9 +66,15 @@ class RestmailProvider : MailProvider {
             val mentahWaktu = m.optString("date").ifBlank { m.optString("receivedDate") }
             val waktu = waktuLokal(mentahWaktu)
             // messageId bisa kosong pada sebagian pesan; id cadangan
-            // dari tanggal+subjek supaya item tetap bisa dibuka.
-            val idPesan = m.optString("messageId")
-                .ifBlank { mentahWaktu + "|" + subjek }
+            // memakai sidik isi bersama (issue #163): tanggal+subjek
+            // saja bisa bertabrakan antar dua pesan berbeda dan
+            // associate di bawah menimpa isi salah satunya — kini
+            // tripelnya memuat pengirim + isi dan sidiknya ganda.
+            val idPesan = m.optString("messageId").ifBlank {
+                TempMailApi.sidikTanpaId(
+                    mentahWaktu + "|" + dari + "|" + subjek + "|" + m.optString("text")
+                )
+            }
             val item = MailItem(id = idPesan, from = dari, subject = subjek, time = waktu)
             mentah.add(
                 Triple(

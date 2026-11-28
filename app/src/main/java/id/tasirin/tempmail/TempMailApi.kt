@@ -185,9 +185,16 @@ object TempMailApi {
             .trim()
     }
 
+    // Sidik isi untuk pesan tanpa id dari server — dipakai bersama
+    // semua provider (issue #163/#170): hashCode + FNV-1a + panjang
+    // tripel, pola yang diperkeras di issue #143/#148. Satu tempat
+    // saja supaya tidak ada provider yang tertinggal pola lemah.
+    internal fun sidikTanpaId(tripel: String): String =
+        "tanpa-id-" + tripel.hashCode() + "-" + fnv1a(tripel) + "-" + tripel.length
+
     // FNV-1a 32-bit atas teks UTF-8 — komponen sidik kedua yang
     // strukturnya berbeda dari hashCode polinomial (issue #148).
-    private fun fnv1a(teks: String): Int {
+    internal fun fnv1a(teks: String): Int {
         var h = -2128831035 // 0x811C9DC5 sebagai Int bertanda (issue #153)
         for (b in teks.toByteArray(Charsets.UTF_8)) {
             h = h xor (b.toInt() and 0xFF)
