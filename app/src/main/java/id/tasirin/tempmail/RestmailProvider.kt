@@ -54,7 +54,14 @@ class RestmailProvider : MailProvider {
     // alamat lama di sela dua penulisan.
     private val kunciCache = Any()
 
+    // Alamat yang terakhir DIMINTA ke fetchInbox (issue #240):
+    // hanya fetch untuk alamat ini yang boleh menerbitkan
+    // cache+labelnya.
+    @Volatile
+    private var alamatDimintaTerakhir: String = ""
+
     override fun fetchInbox(alamat: String): List<MailItem> {
+        alamatDimintaTerakhir = alamat
         val nama = alamat.substringBefore("@")
         val hasil = HttpSesi().get("$BASE/mail/${TempMailApi.encPath(nama)}")
         if (hasil.kode !in 200..299) {
@@ -101,8 +108,12 @@ class RestmailProvider : MailProvider {
         // mentah rapuh terhadap campuran format pecahan/Z.
         mentah.sortByDescending { it.first }
         synchronized(kunciCache) {
-            isiTerakhir.gantiSemua(mentah.associate { it.second.id to it.third })
-            alamatCache = alamat
+            // Gerbang generasi (issue #240): fetch basi yang
+            // selesai belakangan tidak boleh memundurkan label.
+            if (alamat == alamatDimintaTerakhir) {
+                isiTerakhir.gantiSemua(mentah.associate { it.second.id to it.third })
+                alamatCache = alamat
+            }
         }
         return mentah.map { it.second }
     }

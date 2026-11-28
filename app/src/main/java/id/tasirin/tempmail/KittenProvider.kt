@@ -60,9 +60,16 @@ class KittenProvider : MailProvider {
     // ditulis/dibaca sebagai satu kesatuan (issue #239).
     private val kunciWilayah = Any()
 
+    // Alamat yang terakhir DIMINTA ke fetchInbox (issue #240):
+    // hanya fetch untuk alamat ini yang boleh menerbitkan
+    // cache+labelnya.
+    @Volatile
+    private var alamatDimintaTerakhir: String = ""
+
     private fun enc(s: String): String = URLEncoder.encode(s, "UTF-8")
 
     override fun fetchInbox(alamat: String): List<MailItem> {
+        alamatDimintaTerakhir = alamat
         val lokal = alamat.substringBefore("@").trim()
         if (lokal.isEmpty()) return emptyList()
         // Instance HttpSesi per panggilan seperti tempmail.plus
@@ -120,8 +127,11 @@ class KittenProvider : MailProvider {
             }
         }
         synchronized(kunciWilayah) {
-            refWilayah = wilayah
-            alamatWilayah = alamat
+            // Gerbang generasi (issue #240).
+            if (alamat == alamatDimintaTerakhir) {
+                refWilayah = wilayah
+                alamatWilayah = alamat
+            }
         }
         return hasilAkhir
     }

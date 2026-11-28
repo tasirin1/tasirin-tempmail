@@ -55,7 +55,14 @@ class MailnesiaProvider : MailProvider {
     // ditulis/dibaca sebagai satu kesatuan (issue #239).
     private val kunciCache = Any()
 
+    // Alamat yang terakhir DIMINTA ke fetchInbox (issue #240):
+    // hanya fetch untuk alamat ini yang boleh menerbitkan
+    // cache+labelnya.
+    @Volatile
+    private var alamatDimintaTerakhir: String = ""
+
     override fun fetchInbox(alamat: String): List<MailItem> {
+        alamatDimintaTerakhir = alamat
         val lokal = alamat.substringBefore("@").trim()
         if (lokal.isEmpty()) return emptyList()
         // Instance HttpSesi per panggilan seperti tempmail.plus
@@ -72,8 +79,11 @@ class MailnesiaProvider : MailProvider {
         }
         val pasangan = uraiRss(hasil.body)
         synchronized(kunciCache) {
-            isiTerakhir.gantiSemua(pasangan.associate { it.first.id to it.second })
-            alamatCache = alamat
+            // Gerbang generasi (issue #240).
+            if (alamat == alamatDimintaTerakhir) {
+                isiTerakhir.gantiSemua(pasangan.associate { it.first.id to it.second })
+                alamatCache = alamat
+            }
         }
         return pasangan.map { it.first }
     }
