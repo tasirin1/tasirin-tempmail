@@ -193,7 +193,9 @@ class NowProvider : MailProvider {
         // menelannya mengosongkan cache isi tanpa pesan.
         val arr = json.optJSONArray("emails")
             ?: throw IllegalStateException("tempmail.now: respons tidak lengkap dari server")
-        val hasilList = ArrayList<MailItem>()
+        // Terbaru dulu dijamin dari sisi aplikasi (issue #245,
+        // pola #241): urutan server tidak pernah terverifikasi.
+        val mentahList = ArrayList<Pair<Long, MailItem>>()
         val isiBaru = HashMap<String, MailDetail>()
         for (i in 0 until arr.length()) {
             // Satu elemen bukan objek dilewati saja: pengambilan .now
@@ -214,10 +216,12 @@ class NowProvider : MailProvider {
             } else {
                 m.opt("id").toString()
             }
-            val waktu = waktuTampil(
-                m.optString("date").ifBlank { m.optString("received_at") }
+            val mentahWaktu = m.optString("date").ifBlank { m.optString("received_at") }
+            val waktu = waktuTampil(mentahWaktu)
+            mentahList.add(
+                WaktuIso.keEpochMillis(mentahWaktu) to
+                    MailItem(id = idPesan, from = dari, subject = subjek, time = waktu)
             )
-            hasilList.add(MailItem(id = idPesan, from = dari, subject = subjek, time = waktu))
             isiBaru[idPesan] = MailDetail(
                 from = dari,
                 subject = subjek,
@@ -226,7 +230,8 @@ class NowProvider : MailProvider {
             )
         }
         isiTerakhir.gantiSemua(isiBaru)
-        return hasilList
+        mentahList.sortByDescending { it.first }
+        return mentahList.map { it.second }
     }
 
 
