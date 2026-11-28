@@ -4,6 +4,39 @@ Semua perubahan penting proyek ini dicatat di berkas ini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 versi mengikuti [Semantic Versioning](https://semver.org/).
 
+## [0.12.5] - 2026-11-29
+
+### Fixed
+
+- Hasil audit ronde 5 (10 temuan terverifikasi, issue #242–#251:
+  1 Sedang, 9 Rendah — semuanya diperbaiki di rilis ini; 1
+  dugaan desain lain dibatalkan sebagai konservatisme yang
+  disengaja):
+  - **Regresi kata-perintah OTP:** penyelamatan perintah
+    ("Gunakan 4455") kini batal bila angka diikuti kata satuan
+    bukan-kode — "Pakai 4455 poin untuk diskon" tidak lagi
+    tersalin sebagai kode verifikasi (#242). Kata dwifungsi
+    kata benda "type"/"input" dikeluarkan dari daftar
+    perintah (#247); kata perintah bertanda baca tempel
+    ("Gunakan:") kini dikenali (#248).
+  - Mailcat: pembeda penolakan API hanya menerima penanda
+    khas Mailcat (tautan /errors/ atau mailcat.ai) — problem-
+    details generik gerbang tidak lagi lolos sebagai
+    penolakan token (#243).
+  - Urutan daftar kini dijamin dari sisi aplikasi juga di
+    Mailcat (menurut receivedAt) dan tempmail.now (menurut
+    date/received_at) — semua provider daftar kini seragam
+    terbaru-dulu (#244, #245). Sisa `arr!!` mubazir di
+    tempmail.now dibuang (#246).
+  - Jalur fallback detail InboxKitten/Restmail/Mailnesia:
+    pembacaan cache/peta kedua kini di bawah kunci pasangan
+    dengan penjaga alamat divalidasi ulang — pesan "tidak
+    ditemukan" palsu dan salah-saji antar-alamat tertutup
+    (#249, #250).
+  - Gerbang generasi label disetel SESUDAH validasi alamat
+    lokal di InboxKitten/Mailnesia — fetch beralamat kosong
+    tidak lagi menekan penerbitan fetch yang sah (#251).
+
 ## [0.12.4] - 2026-11-29
 
 ### Fixed
