@@ -202,7 +202,7 @@ class NowProvider : MailProvider {
             // bersifat daftar-penuh, elemen lain tetap sehat — jangan
             // gagalkan seluruh inbox berulang tiap polling (issue #109).
             val m = try {
-                arr!!.getJSONObject(i)
+                arr.getJSONObject(i)
             } catch (e: Exception) {
                 continue
             }
