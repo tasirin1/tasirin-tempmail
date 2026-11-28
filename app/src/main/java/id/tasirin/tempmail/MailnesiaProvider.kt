@@ -43,11 +43,15 @@ class MailnesiaProvider : MailProvider {
     // ambil inbox, bukan clear()+isi ulang.
     private val isiTerakhir = KotakIsi()
 
-    // Alamat pemilik cache isi saat ini (issue #213).
+    // Alamat pemilik cache isi saat ini (issue #213). Disetel
+    // HANYA sesudah fetch berhasil (issue #220) — label yang
+    // dipasang sebelum jaringan membuat fetch yang gagal
+    // melabeli cache alamat lama sebagai milik alamat baru.
+    // @Volatile: provider singleton disentuh banyak thread.
+    @Volatile
     private var alamatCache: String = ""
 
     override fun fetchInbox(alamat: String): List<MailItem> {
-        alamatCache = alamat
         val lokal = alamat.substringBefore("@").trim()
         if (lokal.isEmpty()) return emptyList()
         // Instance HttpSesi per panggilan seperti tempmail.plus
@@ -64,6 +68,7 @@ class MailnesiaProvider : MailProvider {
         }
         val pasangan = uraiRss(hasil.body)
         isiTerakhir.gantiSemua(pasangan.associate { it.first.id to it.second })
+        alamatCache = alamat
         return pasangan.map { it.first }
     }
 
