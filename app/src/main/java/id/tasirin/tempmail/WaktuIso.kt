@@ -24,20 +24,39 @@ internal object WaktuIso {
             "." + it.groupValues[1].take(3).padEnd(3, '0')
         }
 
+    // Satu-satunya pembangun parser ketat di berkas ini (issue
+    // #208): tidak longgar; bila wajibUtuh, seluruh string harus
+    // terpakai (gerbang #203). Semua jalur urai memakai ini supaya
+    // aturan parser tidak divergen antar-fungsi lagi.
+    private fun uraiKetat(
+        t: String,
+        pola: String,
+        paksaUtc: Boolean = false,
+        wajibUtuh: Boolean = false
+    ): java.util.Date? {
+        return try {
+            val masuk = SimpleDateFormat(pola, Locale.US)
+            masuk.isLenient = false
+            if (paksaUtc) masuk.timeZone = TimeZone.getTimeZone("UTC")
+            if (wajibUtuh) {
+                val posisi = java.text.ParsePosition(0)
+                val hasil = masuk.parse(t, posisi)
+                if (hasil != null && posisi.index == t.length) hasil else null
+            } else {
+                masuk.parse(t)
+            }
+        } catch (e: Exception) {
+            null
+        }
+    }
+
     private fun formatLokal(
         t: String,
         pola: String,
         paksaUtc: Boolean = false
     ): String? {
-        return try {
-            val masuk = SimpleDateFormat(pola, Locale.US)
-            masuk.isLenient = false
-            if (paksaUtc) masuk.timeZone = TimeZone.getTimeZone("UTC")
-            val parsed = masuk.parse(t) ?: return null
-            SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).format(parsed)
-        } catch (e: Exception) {
-            null
-        }
+        val parsed = uraiKetat(t, pola, paksaUtc) ?: return null
+        return SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).format(parsed)
     }
 
     // ISO 8601 dengan zona: offset (+00:00), Zulu (Z), atau tanpa
@@ -72,22 +91,11 @@ internal object WaktuIso {
             "yyyy-MM-dd'T'HH:mm:ss.SSS",
             "yyyy-MM-dd'T'HH:mm:ss"
         )) {
-            try {
-                val masuk = SimpleDateFormat(pola, Locale.US)
-                masuk.isLenient = false
-                if (pola.endsWith("'Z'")) {
-                    masuk.timeZone = TimeZone.getTimeZone("UTC")
-                }
-                // Wajib SELURUH string terpakai (issue #203):
-                // parse() biasa menerima awalan saja dan membuang
-                // ekor zona tak lazim (mis. +0000) diam-diam,
-                // sehingga stempel UTC terbaca sebagai waktu lokal.
-                val posisi = java.text.ParsePosition(0)
-                val hasil = masuk.parse(t, posisi)
-                if (hasil != null && posisi.index == t.length) return hasil
-            } catch (e: Exception) {
-                // Coba pola berikutnya.
-            }
+            // Wajib SELURUH string terpakai (issue #203): parse
+            // awalan saja akan membuang ekor zona tak lazim (mis.
+            // +0000) diam-diam dan stempel UTC terbaca lokal.
+            uraiKetat(t, pola, paksaUtc = pola.endsWith("'Z'"), wajibUtuh = true)
+                ?.let { return it }
         }
         return null
     }
