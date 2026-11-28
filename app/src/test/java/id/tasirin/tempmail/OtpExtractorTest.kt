@@ -398,4 +398,16 @@ class OtpExtractorTest {
         assertEquals("445566", OtpExtractor.extract("Gunakan kode ini. 445566"))
         assertEquals("4455", OtpExtractor.extract("Kode pos tercatat. Gunakan 4455 untuk masuk."))
     }
+
+    @Test
+    fun pemicuTidakMenglaimAngkaBarisBerikut() {
+        // Issue #216: batas kalimat berupa baris baru saja juga
+        // memutus kepemilikan pemicu.
+        assertEquals(
+            "998877",
+            OtpExtractor.extract(
+                "Masukkan kode pada aplikasi\nPesanan 123456 sudah dikirim\nKode kamu 998877"
+            )
+        )
+    }
 }

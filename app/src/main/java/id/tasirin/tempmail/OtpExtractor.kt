@@ -123,12 +123,16 @@ object OtpExtractor {
                 ).any { it.range.first == 0 } ||
                     polaEkorInggris.containsMatchIn(sebelum)
                 if (!pemicuKodePos) {
-                    // Lewati HANYA bila sesudah batas kalimat terakhir
-                    // tidak ada pemicu lain: bila ada ("... . Your
-                    // code: 4455"), angka itu milik pemicu berikutnya
+                    // Lewati HANYA bila sesudah batas terakhir tidak
+                    // ada pemicu lain: bila ada ("... . Your code:
+                    // 4455"), angka itu milik pemicu berikutnya
                     // (pola issue #122), bukan nomor kalimat lain.
-                    val batas = posisiBatasKalimat(jendela).lastOrNull()
-                    if (batas != null &&
+                    // Batas = batas kalimat tanda-baca ATAU baris
+                    // baru (issue #216): email teks polos sering
+                    // memisahkan kalimat hanya dengan baris baru.
+                    val batasTitik = posisiBatasKalimat(jendela).lastOrNull() ?: -1
+                    val batas = maxOf(batasTitik, jendela.lastIndexOf('\n'))
+                    if (batas >= 0 &&
                         polaPemicu.find(jendela.substring(batas + 1)) == null
                     ) {
                         continue
