@@ -262,7 +262,11 @@ class IsProvider : MailProvider {
                 "known_message_id" to idTerbesar.toString()
             )
         )
+        // Field messages hilang dari respons 200 = gangguan,
+        // bukan "tidak ada pesan baru" (issue #223, pola #177):
+        // menelannya membekukan inbox diam-diam selamanya.
         val arr = json.optJSONArray("messages")
+            ?: throw IllegalStateException("tempmail.is: respons tidak lengkap dari server")
         // Uraikan SELURUH batch ke penampung lokal dulu; keadaan bersama
         // (kursor delta, daftar, cache isi) hanya diubah sesudah seluruh
         // batch berhasil diuraikan. Pola lama memajukan kursor di tengah
@@ -273,7 +277,7 @@ class IsProvider : MailProvider {
         val isiBaru = ArrayList<Pair<String, MailDetail>>()
         var kursorBaru = idTerbesar
         val dikenalBatch = HashSet(idDikenal)
-        for (i in 0 until (arr?.length() ?: 0)) {
+        for (i in 0 until arr.length()) {
             // Satu elemen bukan objek dilewati saja (konsisten dengan
             // tempmail.now #109): JSONException mentahnya kemarin
             // menggagalkan SELURUH pengambilan dan bocor ke pengguna
