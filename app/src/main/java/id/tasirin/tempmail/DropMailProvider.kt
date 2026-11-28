@@ -190,11 +190,15 @@ class DropMailProvider : MailProvider {
         // (bentuk terdokumentasi) — terjemahkan jadi sinyal pemulihan.
         val sesi = json.optJSONObject("data")?.optJSONObject("session")
             ?: throw IllegalStateException("DropMail: sesi tidak ditemukan (SESSION_NOT_FOUND)")
+        // Field mails hilang dari respons sesi yang hidup =
+        // gangguan, bukan inbox kosong (issue #222, pola #177):
+        // menelannya akan mengosongkan cache isi tanpa pesan.
         val arr = sesi.optJSONArray("mails")
+            ?: throw IllegalStateException("DropMail: respons tidak lengkap dari server")
         val mentah = ArrayList<Triple<Long, MailItem, MailDetail>>()
-        for (i in 0 until (arr?.length() ?: 0)) {
+        for (i in 0 until arr.length()) {
             // Satu elemen rusak dilewati saja (pola issue #109).
-            val m = arr?.optJSONObject(i) ?: continue
+            val m = arr.optJSONObject(i) ?: continue
             val idPesan = m.optString("id")
             if (idPesan.isBlank()) continue
             val dari = m.optString("fromAddr")
