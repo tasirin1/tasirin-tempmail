@@ -217,10 +217,13 @@ class NowProvider : MailProvider {
                 m.opt("id").toString()
             }
             val mentahWaktu = m.optString("date").ifBlank { m.optString("received_at") }
-            val waktu = waktuTampil(mentahWaktu)
+            // Satu urai untuk tampilan + kunci urutan (issue
+            // #256, pola #205): waktuTampil = urai dengan
+            // fallback string mentah.
+            val (uraiTampil, epoch) = WaktuIso.uraiDanEpoch(mentahWaktu)
+            val waktu = uraiTampil.ifBlank { mentahWaktu }
             mentahList.add(
-                WaktuIso.keEpochMillis(mentahWaktu) to
-                    MailItem(id = idPesan, from = dari, subject = subjek, time = waktu)
+                epoch to MailItem(id = idPesan, from = dari, subject = subjek, time = waktu)
             )
             isiBaru[idPesan] = MailDetail(
                 from = dari,
