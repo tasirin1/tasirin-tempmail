@@ -85,11 +85,25 @@ class DropMailProvider : MailProvider {
 
     // Wajib dipanggil sambil memegang kunciSesi.
     private fun pastikanSesi() {
+        val tokenSudahAda = token.isNotBlank()
         pastikanToken()
         if (sesiId.isNotBlank()) return
-        val json = graphql("mutation { introduceSession { id, addresses { address } } }")
-        val sesi = json.optJSONObject("data")?.optJSONObject("introduceSession")
-            ?: throw IllegalStateException("DropMail: respons tidak lengkap dari server")
+        var json = graphql("mutation { introduceSession { id, addresses { address } } }")
+        var sesi = json.optJSONObject("data")?.optJSONObject("introduceSession")
+        if (sesi == null && tokenSudahAda && json.has("errors")) {
+            // Token warisan ditolak server lewat HTTP 200 + errors
+            // GraphQL (issue #158): jalur pemulihan fetchInbox tidak
+            // pernah melihat penolakan ini (diterjemahkan jadi
+            // "respons tidak lengkap", bukan SESSION_NOT_FOUND), dan
+            // resetSesi mempertahankan token — macet permanen sampai
+            // aplikasi dibunuh. Sembuhkan di sini: buang token, buat
+            // baru, coba perkenalkan sesi sekali lagi.
+            token = ""
+            pastikanToken()
+            json = graphql("mutation { introduceSession { id, addresses { address } } }")
+            sesi = json.optJSONObject("data")?.optJSONObject("introduceSession")
+        }
+        sesi ?: throw IllegalStateException("DropMail: respons tidak lengkap dari server")
         val alamatBaru = sesi.optJSONArray("addresses")
             ?.optJSONObject(0)?.optString("address").orEmpty()
         if (sesi.optString("id").isBlank() || alamatBaru.isBlank()) {
