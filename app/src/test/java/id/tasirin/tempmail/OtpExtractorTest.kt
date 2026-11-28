@@ -365,4 +365,17 @@ class OtpExtractorTest {
             OtpExtractor.extract("Kode pos dicatat. Kode verifikasi: 112233")
         )
     }
+
+    @Test
+    fun pemicuTidakMenglaimAngkaKalimatBerikut() {
+        // Issue #185: angka kalimat kedua (nomor pesanan) bukan
+        // milik pemicu kalimat pertama — kode sah di kalimat
+        // berikutnya yang menang.
+        assertEquals(
+            "998877",
+            OtpExtractor.extract(
+                "Masukkan kode pada aplikasi. Pesanan 123456 sudah dikirim. Kode kamu 998877."
+            )
+        )
+    }
 }

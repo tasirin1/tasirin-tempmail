@@ -90,6 +90,25 @@ object OtpExtractor {
             // Lewati frasa "kode pos" — angka sesudahnya kode pos.
             if (kodePosUntukAngkaIni(teks, m)) continue
             val v = m.groupValues[1]
+            // Jendela konteks tidak boleh menyeberangi batas kalimat
+            // (issue #185): pemicu di kalimat pertama tidak memiliki
+            // angka di kalimat berikutnya ("Masukkan kode pada
+            // aplikasi. Pesanan 123456 sudah dikirim"). Pengecualian:
+            // pemicu yang merupakan awal frasa kode pos — kepemilikan
+            // angka sesudah kalimat pos sudah diadili penjaga kode
+            // pos di atas (kasus issue #142/#149/#150 memang
+            // tertangkap lewat pemicu itu).
+            val cocokPemicu = polaPemicu.find(m.value)
+            if (cocokPemicu != null) {
+                val jendela = m.value
+                    .substring(cocokPemicu.range.last + 1)
+                    .dropLast(v.length)
+                val pemicuKodePos = listOfNotNull(
+                    polaKodePos.find(m.value),
+                    polaKodePosInggris.find(m.value)
+                ).any { it.range.first == 0 }
+                if (!pemicuKodePos && adaBatasKalimat(jendela)) continue
+            }
             // Tahun sesudah kata pemicu bukan kode — lewati, cari berikutnya.
             if (v.length == 4 && v.toInt() in 1900..2099) continue
             return v
