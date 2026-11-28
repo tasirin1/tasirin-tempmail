@@ -137,7 +137,11 @@ class HttpSesi {
                 if (!lokasi.isNullOrBlank()) {
                     val asal = URL(url)
                     val tujuan = URL(asal, lokasi)
-                    if (tujuan.host == asal.host) {
+                    // Host dibandingkan tanpa peka huruf (issue
+                    // #207): URL.getHost() tidak menormalkan
+                    // kapitalisasi, samakan dengan kunci toples
+                    // kuki yang lowercase.
+                    if (tujuan.host.equals(asal.host, ignoreCase = true)) {
                         // Header pemanggil ikut diteruskan (issue
                         // #172): alihan hanya ke host yang sama, jadi
                         // meneruskan header aman — kemarin header
