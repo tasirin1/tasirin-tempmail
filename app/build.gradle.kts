@@ -1,6 +1,7 @@
 plugins {
     id("com.android.application")
-    id("org.jetbrains.kotlin.android")
+    // AGP 9: Kotlin built-in — plugin org.jetbrains.kotlin.android
+    // tidak lagi diterapkan di modul (dilarang sejak AGP 9.0).
 }
 
 android {
