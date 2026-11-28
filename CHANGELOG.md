@@ -4,6 +4,43 @@ Semua perubahan penting proyek ini dicatat di berkas ini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 versi mengikuti [Semantic Versioning](https://semver.org/).
 
+## [0.12.3] - 2026-11-29
+
+### Fixed
+
+- Hasil audit ronde 3 (12 temuan terverifikasi, issue #219–#230:
+  3 Sedang, 9 Rendah — semuanya diperbaiki di rilis ini; 1
+  dugaan lain gugur oleh bukti live):
+  - **Dua regresi maraton v0.12.2 sendiri:** penjaga konteks
+    OTP #216 terlalu luas — baris baru kini hanya pemutus bila
+    ada kata nyata antara baris baru dan angka, jadi OTP sah
+    berbentuk label-nilai ("Kode:\\n4455") dan gabungan
+    subjek+isi tertangkap lagi (#219); kunci alamat cache
+    Restmail/Mailnesia kini disetel HANYA sesudah fetch berhasil
+    — fetch yang gagal tidak lagi melabeli cache alamat lama
+    sebagai milik alamat baru (#220).
+  - Mailcat: 403 dari gerbang bot/rate-limit (non-JSON) kini
+    dibedakan dari penolakan token API (JSON) — kotak sehat
+    tidak dibuang oleh blokir gerbang menyeluruh, baik di
+    detail maupun inbox (#221). Kegagalan jaringan pada probe
+    Throwaway/Mailcat dibungkus pesan ramah, bukan pengecualian
+    mentah (#224).
+  - Field daftar yang hilang dari respons 200 kini dianggap
+    gangguan, bukan inbox kosong: DropMail tidak lagi
+    mengosongkan cache isinya diam-diam (#222) dan inbox
+    tempmail.is tidak membeku tanpa sinyal (#223).
+  - InboxKitten: detail kini berpenjaga alamat pemilik peta
+    wilayah (#227).
+  - Efisiensi: stempel Catchmail dan Restmail diurai sekali
+    per pesan lewat uraiDanEpoch (Restmail sebelumnya mengurai
+    ulang pada setiap perbandingan sortir) (#225, #226).
+  - Fallback domain alamat acak Catchmail kini acak dari
+    daftar resmi, seragam dengan tempmail.plus (#228).
+  - Tes: NowProviderTest mewarisi patok zona UTC bersama
+    (#229); tes kontrak provider diperkuat dengan pemeriksaan
+    instance segar dan kontrak domains() ditulis di interface
+    (#230).
+
 ## [0.12.2] - 2026-11-29
 
 ### Fixed
