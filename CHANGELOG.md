@@ -4,7 +4,7 @@ Semua perubahan penting proyek ini dicatat di berkas ini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 versi mengikuti [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.12.7] - 2026-11-29
 
 ### Changed
 
@@ -17,6 +17,31 @@ versi mengikuti [Semantic Versioning](https://semver.org/).
   Kotlin 2.0.21 → 2.4.21, appcompat 1.7.0 → 1.8.0, dan
   actions checkout/setup-java/upload-artifact ke versi
   terbaru. Build CI hijau pada kombinasi baru ini.
+
+### Fixed
+
+- Hasil audit ronde 7 (6 temuan terverifikasi, issue
+  #260–#265, semuanya Rendah — semuanya diperbaiki di rilis
+  ini; 1 dugaan lain dibatalkan dengan bukti):
+  - Pengurutan tempmail.plus (#257) kini sungguh bekerja:
+    WaktuIso mempelajari pola waktu berpisah spasi
+    ("yyyy-MM-dd HH:mm:ss") yang dipakai field time
+    tempmail.plus — sebelumnya semua kunci urutannya
+    Long.MIN_VALUE dan pengurutannya diam-diam tidak
+    berpengaruh (#260).
+  - tempmail.is: urutan di dalam satu batch delta kini
+    dinormalkan menurut id numerik menurun, sejalan asumsi
+    kursor monoton kode itu sendiri (#262).
+  - Restmail/Mailnesia: daftar didedupe menurut id — satu
+    id satu baris, menyusul InboxKitten (#263).
+  - Sisa kelas #242: kata satuan yang terpisah satu tanda
+    baca wajar dari angkanya (koma, titik dua, kurung,
+    pisah) kini dikenali — titik kalimat tetap menghentikan
+    (#264); spasi tak putus (NBSP) dari entitas numerik
+    HTML kini dinormalkan jadi spasi biasa (#265).
+  - Fungsi waktuTampil tempmail.now yang yatim sesudah
+    #256 dihapus beserta tesnya — tes tidak lagi mengunci
+    kode mati (#261).
 
 ## [0.12.6] - 2026-11-29
 
