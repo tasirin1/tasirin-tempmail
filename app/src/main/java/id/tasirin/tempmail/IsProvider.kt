@@ -35,6 +35,11 @@ class IsProvider : MailProvider {
     @Volatile
     private var alamatAktif: String = ""
     private var daftarDomain: List<Pair<Long, String>> = emptyList()
+    // Penanda "sudah pernah mengambil" (issue #176): daftar kosong
+    // yang SAH dari server tidak boleh memicu POST ulang tiap
+    // panggilan — cache harus bisa membedakan "belum ambil" dari
+    // "sudah ambil, hasilnya kosong".
+    private var domainSudahDiambil = false
 
     // Isi email terakhir dari fetchInbox, menurut id pesan — fetchDetail
     // membaca dari sini karena API tidak punya endpoint detail.
@@ -127,7 +132,7 @@ class IsProvider : MailProvider {
 
     override fun domains(): List<String> = synchronized(kunciSesi) {
         pastikanKlien()
-        if (daftarDomain.isEmpty()) {
+        if (!domainSudahDiambil) {
             val json = post("/domains", listOf("uuid" to uuidKlien))
             val arr = json.optJSONArray("domains")
             val hasil = ArrayList<Pair<Long, String>>()
@@ -142,6 +147,7 @@ class IsProvider : MailProvider {
                 }
             }
             daftarDomain = hasil
+            domainSudahDiambil = true
         }
         daftarDomain.map { it.second }
     }
@@ -192,6 +198,7 @@ class IsProvider : MailProvider {
         // Cache domain milik klien lama (issue #160): domain_id-nya
         // tidak boleh ikut terkirim bersama uuid klien baru.
         daftarDomain = emptyList()
+        domainSudahDiambil = false
     }
 
     override fun fetchInbox(alamat: String): List<MailItem> = synchronized(kunciSesi) {
