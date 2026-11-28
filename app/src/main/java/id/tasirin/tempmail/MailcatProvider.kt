@@ -150,8 +150,32 @@ class MailcatProvider : MailProvider {
         if (alamat.isNotBlank() && alamatAktif.isNotBlank() && alamat != alamatAktif) {
             throw IllegalStateException("Alamat sudah berganti")
         }
+        // Sesi belum terbentuk (proses baru): jangan membuat kotak
+        // baru diam-diam untuk id dari kotak lama (pola issue #161).
+        if (alamat.isNotBlank() && alamatAktif.isBlank()) {
+            throw IllegalStateException("Alamat sudah berganti")
+        }
         pastikanKotak()
         val hasil = http.get("$BASE/emails/${TempMailApi.encPath(item.id)}", headerToken())
+        if (hasil.kode == 401 || hasil.kode == 403) {
+            // Token ditolak — pulihkan seperti fetchInbox (issue
+            // #162): buang kotak, buat baru, laporkan alamatnya.
+            // Email yang dicari memang sudah hilang bersama token
+            // lama; sampaikan dengan jelas, bukan error mentah.
+            resetKotak()
+            pastikanKotak()
+            if (alamatAktif.isNotBlank() && alamatAktif != alamat) {
+                alamatDariServer = alamatAktif
+            }
+            throw IllegalStateException(
+                "Email tidak ditemukan (sesi berakhir, alamat baru dibuat)"
+            )
+        }
+        if (hasil.kode == 404) {
+            // Email terhapus otomatis (±1 jam) sementara kotak masih
+            // hidup — bukan token yang mati, jadi kotak TIDAK dibuang.
+            throw IllegalStateException("Email tidak ditemukan (mungkin sudah terhapus)")
+        }
         if (hasil.kode !in 200..299) throw IllegalStateException("Mailcat: HTTP ${hasil.kode}")
         val email = uraiJson(hasil.body).optJSONObject("data")?.optJSONObject("email")
             ?: throw IllegalStateException("Mailcat: respons tidak lengkap dari server")
