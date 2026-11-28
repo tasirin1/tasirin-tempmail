@@ -151,22 +151,26 @@ class MailcatProvider : MailProvider {
         // inbox kosong (issue #177).
         val arr = uraiJson(hasil.body).optJSONArray("data")
             ?: throw IllegalStateException("Mailcat: respons tidak lengkap dari server")
-        val hasilAkhir = ArrayList<MailItem>()
+        // Terbaru dulu dijamin dari sisi aplikasi (issue #244,
+        // pola #241): urutan server tidak pernah terverifikasi.
+        val mentah = ArrayList<Pair<Long, MailItem>>()
         for (i in 0 until arr.length()) {
             // Satu elemen rusak dilewati saja (pola issue #109).
             val m = arr.optJSONObject(i) ?: continue
             val idPesan = m.optString("id")
             if (idPesan.isBlank()) continue
-            hasilAkhir.add(
-                MailItem(
+            val (tampil, epoch) = WaktuIso.uraiDanEpoch(m.optString("receivedAt"))
+            mentah.add(
+                epoch to MailItem(
                     id = idPesan,
                     from = m.optString("from"),
                     subject = m.optString("subject"),
-                    time = waktuLokal(m.optString("receivedAt"))
+                    time = tampil
                 )
             )
         }
-        return hasilAkhir
+        mentah.sortByDescending { it.first }
+        return mentah.map { it.second }
     }
 
     override fun fetchDetail(alamat: String, item: MailItem): MailDetail = synchronized(kunciSesi) {
