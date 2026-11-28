@@ -65,7 +65,7 @@ android {
 dependencies {
     // Hanya yang benar-benar dipakai kode/layout (issue #15): appcompat.
     // core-ktx dan material pernah terdaftar tanpa satu pun pemakaian.
-    implementation("androidx.appcompat:appcompat:1.7.0")
+    implementation("androidx.appcompat:appcompat:1.8.0")
 
     testImplementation("junit:junit:4.13.2")
 }
