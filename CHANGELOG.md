@@ -4,6 +4,39 @@ Semua perubahan penting proyek ini dicatat di berkas ini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 versi mengikuti [Semantic Versioning](https://semver.org/).
 
+## [0.12.0] - 2026-11-29
+
+### Added
+
+- Tiga layanan baru (total kini 10), semuanya dipilih owner dari
+  kandidat yang diverifikasi langsung dan terbukti ujung-ke-ujung
+  (email uji dari Gmail tiba <1 menit, isi terbaca, kode
+  tertangkap):
+  - **Restmail** (restmail.net) — API JSON tanpa sesi: alamat
+    nama sendiri @restmail.net, daftar inbox sekalian memuat isi
+    teks tiap email. Layanan uji publik lama; email bisa terhapus
+    sewaktu-waktu oleh layanannya.
+  - **ThrowawayMail** (throwawaymail.app) — kotak surat dibuat
+    server (alamat tiga kata acak), berumur ±10 menit; kotak mati
+    dipulihkan otomatis ke alamat baru dan UI diberi tahu lewat
+    laporan alamat server. Tanpa nama sendiri.
+  - **Mailcat** (mailcat.ai) — kotak bertoken per alamat (token
+    diterbitkan sekali saat pembuatan); email dihapus server
+    sesudah ±1 jam. Token ditolak dipulihkan otomatis seperti
+    ThrowawayMail. Tanpa nama sendiri.
+- Kandidat yang belum lolos bukti pada ronde ini: **tempinbox.xyz**
+  — API hidup dan inbox kosong terbaca, tetapi email uji tidak
+  tiba sesudah beberapa menit. Dicatat sebagai kandidat tertunda,
+  bukan layanan aktif (menyusul inboxes.com + mailforspam.com
+  dari ronde 2026-11-28).
+
+### Tests
+
+- RestmailProviderTest, ThrowawayProviderTest, MailcatProviderTest
+  baru: komposisi alamat + penolakan domain asing/nama sendiri,
+  tampilan pengirim, dan format waktu dari stempel persis email
+  uji sungguhan (termasuk pecahan mikro 6 digit ThrowawayMail).
+
 ## [0.11.1] - 2026-11-28
 
 ### Fixed
