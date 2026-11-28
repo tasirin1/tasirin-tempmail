@@ -19,7 +19,11 @@ data class HasilHttp(val kode: Int, val body: String)
 // Semua fungsi blocking — panggil dari thread latar.
 class HttpSesi {
 
-    private val kuki = LinkedHashMap<String, String>()
+    // Toples kuki PER HOST (issue #173): sebelumnya satu toples
+    // bersama dikirim ke URL mana pun yang memakai instance ini —
+    // kuki sesi host pertama bisa bocor ke host lain. Kini kuki
+    // hanya kembali ke host yang menerbitkannya.
+    private val kuki = LinkedHashMap<String, LinkedHashMap<String, String>>()
 
     fun lupaKuki() {
         synchronized(kuki) { kuki.clear() }
@@ -68,9 +72,11 @@ class HttpSesi {
             conn.setRequestProperty("User-Agent", UA_PERAMBAN)
             conn.setRequestProperty("Accept", "text/html,application/xhtml+xml,application/json;q=0.9,*/*;q=0.8")
             conn.setRequestProperty("Accept-Language", "id-ID,id;q=0.9,en-US;q=0.8,en;q=0.7")
+            val hostIni = URL(url).host.lowercase()
             synchronized(kuki) {
-                if (kuki.isNotEmpty()) {
-                    conn.setRequestProperty("Cookie", kuki.entries.joinToString("; ") { "${it.key}=${it.value}" })
+                val toples = kuki[hostIni]
+                if (!toples.isNullOrEmpty()) {
+                    conn.setRequestProperty("Cookie", toples.entries.joinToString("; ") { "${it.key}=${it.value}" })
                 }
             }
             for ((n, v) in headerTambahan) conn.setRequestProperty(n, v)
@@ -83,6 +89,7 @@ class HttpSesi {
             // Simpan kuki baru dari server (Set-Cookie bisa banyak baris).
             val ladang = conn.headerFields
             synchronized(kuki) {
+                val toples = kuki.getOrPut(hostIni) { LinkedHashMap() }
                 for ((nama, nilai) in ladang) {
                     if (nama != null && nama.equals("Set-Cookie", ignoreCase = true)) {
                         for (mentah in nilai) {
@@ -115,7 +122,7 @@ class HttpSesi {
                                     expires != null -> expiresSudahLewat(expires)
                                     else -> false
                                 }
-                                if (mati) kuki.remove(namaKuki) else kuki[namaKuki] = isiKuki
+                                if (mati) toples.remove(namaKuki) else toples[namaKuki] = isiKuki
                             }
                         }
                     }
