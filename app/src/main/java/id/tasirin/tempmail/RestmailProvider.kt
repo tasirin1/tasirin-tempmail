@@ -133,8 +133,11 @@ class RestmailProvider : MailProvider {
         // #174 di DropMail): perbandingan leksikografis string
         // mentah rapuh terhadap campuran format pecahan/Z.
         mentah.sortByDescending { it.first }
-        return mentah.map { it.second } to
-            mentah.associate { it.second.id to it.third }
+        // Satu id satu baris (issue #263, pola dedupe Kitten):
+        // sesudah pengurutan, kemunculan pertama = yang terbaru.
+        val unik = mentah.distinctBy { it.second.id }
+        return unik.map { it.second } to
+            unik.associate { it.second.id to it.third }
     }
 
     override fun fetchDetail(alamat: String, item: MailItem): MailDetail {
