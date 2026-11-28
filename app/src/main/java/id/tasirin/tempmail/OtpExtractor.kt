@@ -273,7 +273,7 @@ object OtpExtractor {
                         sb.append(teks[j])
                         j--
                     }
-                    val kata = sb.reverse().toString().lowercase()
+                    val kata = sb.reverse().toString().lowercase(java.util.Locale.ROOT)
                     // Kata kosong = titik menempel langsung sesudah
                     // frasa/tanda lain ("Kode pos. 40286", elipsis):
                     // tidak ada kalimat yang diakhiri di sana —
@@ -344,7 +344,7 @@ object OtpExtractor {
         if (idx < 0) return false
         if (antara.substring(0, idx).any { it.isLetter() }) return true
         var sesudah = antara.substring(idx + 1).trim()
-        val kataPertama = sesudah.takeWhile { it.isLetter() }.lowercase()
+        val kataPertama = sesudah.takeWhile { it.isLetter() }.lowercase(java.util.Locale.ROOT)
         if (kataPertama in penghubungBaris) {
             sesudah = sesudah.substring(kataPertama.length).trim()
         }
