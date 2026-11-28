@@ -4,13 +4,18 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-// Tes kontrak antar-provider (issue #217): warisanSesuaiDomain di
-// MainActivity bertumpu pada janji bahwa domains() provider
-// TANPA SESI adalah daftar lokal konstan tak-kosong yang aman
-// dipanggil dari thread UI. Tes ini menegakkan janji itu —
-// provider tanpa sesi baru yang domains()-nya dinamis/kosong
-// gagal di sini, bukan diam-diam memakan alamat tersimpan
-// pengguna.
+// Tes kontrak antar-provider (issue #217, diperkuat #230):
+// warisanSesuaiDomain di MainActivity bertumpu pada janji bahwa
+// domains() provider TANPA SESI adalah daftar lokal konstan
+// tak-kosong yang aman dipanggil dari thread UI.
+//
+// Yang dibuktikan tes ini: tak-kosong, stabil antar-panggilan,
+// dan — lewat instance BARU — tidak bergantung pada keadaan
+// yang dibangun panggilan sebelumnya (pola "fetch pertama lalu
+// cache" akan memberi daftar kosong/berbeda pada instance
+// segar). Yang TIDAK bisa dibuktikan tes unit: bahwa
+// implementasinya benar-benar tanpa jaringan — itu dijaga
+// komentar kontrak di MailProvider.domains() dan telaah kode.
 class MailProviderKontrakTest {
 
     @Test
@@ -23,6 +28,13 @@ class MailProviderKontrakTest {
             assertEquals(
                 "domains() ${p.id} harus konstan antar-panggilan",
                 pertama, p.domains()
+            )
+            val segar = p.javaClass.getDeclaredConstructor()
+                .apply { isAccessible = true }.newInstance()
+            assertEquals(
+                "domains() ${p.id} pada instance segar harus sama " +
+                    "(tidak boleh bergantung keadaan/fetch sebelumnya)",
+                pertama, segar.domains()
             )
         }
     }

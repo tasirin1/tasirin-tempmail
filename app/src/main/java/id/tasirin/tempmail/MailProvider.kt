@@ -26,6 +26,10 @@ interface MailProvider {
 
     // Domain yang bisa dipilih pengguna (untuk alamat acak/custom).
     // Kosong = tidak ada pilihan domain (pemilih domain disembunyikan).
+    // KONTRAK provider tanpa sesi (issue #217/#230): domains()
+    // WAJIB daftar lokal konstan tak-kosong — tanpa jaringan,
+    // tanpa keadaan sesi — karena dipanggil dari thread UI
+    // (warisanSesuaiDomain). Dikunci MailProviderKontrakTest.
     fun domains(): List<String>
 
     // Buat alamat acak baru dan jadikan alamat aktif provider.
