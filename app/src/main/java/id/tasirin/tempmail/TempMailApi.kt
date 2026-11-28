@@ -59,7 +59,12 @@ object TempMailApi {
         if (!json.optBoolean("result", false)) {
             throw IllegalStateException("tempmail.plus menolak permintaan ini")
         }
-        val list = json.optJSONArray("mail_list") ?: return emptyList()
+        // Field mail_list HILANG (bukan kosong) pada respons
+        // sukses = gangguan, bukan inbox kosong (issue #237,
+        // pola #177): inbox kosong yang sah terverifikasi
+        // menjawab mail_list=[] yang hadir.
+        val list = json.optJSONArray("mail_list")
+            ?: throw IllegalStateException("tempmail.plus: respons tidak lengkap dari server")
         val hasil = ArrayList<MailItem>()
         for (i in 0 until list.length()) {
             val m = list.optJSONObject(i) ?: continue
