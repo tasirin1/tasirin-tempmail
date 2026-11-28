@@ -165,6 +165,23 @@ class MailcatProvider : MailProvider {
         }
         pastikanKotak()
         val hasil = http.get("$BASE/emails/${TempMailApi.encPath(item.id)}", headerToken())
+        if (hasil.kode == 403) {
+            // 403 bisa berarti gerbang bot/rate-limit sesaat, bukan
+            // token mati (issue #209): buktikan dulu lewat daftar
+            // inbox — token yang sama di sana. Kotak sehat tidak
+            // dibuang hanya karena satu 403.
+            val probe = http.get("$BASE/inbox", headerToken())
+            if (probe.kode in 200..299) {
+                throw IllegalStateException(
+                    "Mailcat: akses ditolak sesaat (HTTP 403), coba lagi"
+                )
+            }
+            if (probe.kode != 401 && probe.kode != 403) {
+                throw IllegalStateException("Mailcat: HTTP ${probe.kode}")
+            }
+            // Token terbukti ditolak di dua jalur — pulihkan di
+            // blok 401/403 bersama di bawah.
+        }
         if (hasil.kode == 401 || hasil.kode == 403) {
             // Token ditolak — pulihkan seperti fetchInbox (issue
             // #162): buang kotak, buat baru, laporkan alamatnya.
