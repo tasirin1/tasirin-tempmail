@@ -37,7 +37,10 @@ object AddressGenerator {
     // pemisah di ujung, dan maksimal 64 karakter (batas bagian lokal
     // alamat email) — issue #21.
     fun sanitizeLocalPart(mentah: String): String {
-        return mentah.lowercase()
+        // Locale.ROOT wajib (issue #214): lowercase() ber-locale
+        // perangkat mengubah 'I' menjadi 'ı' di locale Turki, yang
+        // lalu dibuang filter a-z — huruf pengguna hilang diam-diam.
+        return mentah.lowercase(java.util.Locale.ROOT)
             .filter { it in 'a'..'z' || it in '0'..'9' || it == '.' || it == '_' || it == '-' }
             .replace(reTitikGanda, ".")
             .trim('.', '-', '_')
