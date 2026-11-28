@@ -1,0 +1,13 @@
+# Pemantau pembaruan dependensi (issue #188): PR mingguan untuk
+# dependensi Gradle dan GitHub Actions, supaya toolchain tidak
+# tertinggal diam-diam. Penggabungan tetap keputusan manual.
+version: 2
+updates:
+  - package-ecosystem: "gradle"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
