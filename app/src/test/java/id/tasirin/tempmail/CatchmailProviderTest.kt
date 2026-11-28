@@ -27,13 +27,13 @@ class CatchmailProviderTest : TesZonaUtc() {
             val alamat = p.alamatAcak(null)
             // Tanpa pilihan: domain ACAK dari daftar resmi
             // (issue #228, seragam dengan PlusProvider).
-            assertTrue(alamat.substringAfter("@") in CatchmailProvider.DOMAINS)
+            assertTrue(alamat.substringAfter("@") in p.domains())
             assertTrue(alamat.substringBefore("@").isNotEmpty())
         }
         assertEquals("zeppost.com", p.alamatAcak("zeppost.com").substringAfter("@"))
         // Pilihan domain sisa layanan lain jatuh ke domain acak resmi.
         assertTrue(
-            p.alamatAcak("mailto.plus").substringAfter("@") in CatchmailProvider.DOMAINS
+            p.alamatAcak("mailto.plus").substringAfter("@") in p.domains()
         )
     }
 
