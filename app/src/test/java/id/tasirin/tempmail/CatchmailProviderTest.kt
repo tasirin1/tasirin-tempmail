@@ -8,23 +8,8 @@ import org.junit.Test
 // Uji komposisi alamat + pembersih pengirim + format waktu
 // Catchmail — bagian murni yang tidak menyentuh jaringan/org.json,
 // pola KittenProviderTest.
-class CatchmailProviderTest {
+class CatchmailProviderTest : TesZonaUtc() {
 
-    // waktuLokal memformat ke zona waktu perangkat; tanggal yang
-    // ditegaskan tes dihitung dalam UTC, jadi patok zona selama tes
-    // berjalan (issue #166 — tanpa ini tes gagal di mesin WIB).
-    private var zonaAsal: java.util.TimeZone? = null
-
-    @org.junit.Before
-    fun patokZonaUtc() {
-        zonaAsal = java.util.TimeZone.getDefault()
-        java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone("UTC"))
-    }
-
-    @org.junit.After
-    fun kembalikanZona() {
-        zonaAsal?.let { java.util.TimeZone.setDefault(it) }
-    }
 
     private val p = CatchmailProvider()
 

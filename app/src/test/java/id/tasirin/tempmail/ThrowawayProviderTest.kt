@@ -9,23 +9,8 @@ import org.junit.Test
 // waktu. Komposisi alamat ditentukan server (diuji jaringan saat
 // verifikasi langsung), jadi yang dikunci di sini hanya helper
 // murni — pola CatchmailProviderTest.
-class ThrowawayProviderTest {
+class ThrowawayProviderTest : TesZonaUtc() {
 
-    // waktuLokal memformat ke zona waktu perangkat; tanggal yang
-    // ditegaskan tes dihitung dalam UTC, jadi patok zona selama tes
-    // berjalan (issue #166 — tanpa ini tes gagal di mesin WIB).
-    private var zonaAsal: java.util.TimeZone? = null
-
-    @org.junit.Before
-    fun patokZonaUtc() {
-        zonaAsal = java.util.TimeZone.getDefault()
-        java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone("UTC"))
-    }
-
-    @org.junit.After
-    fun kembalikanZona() {
-        zonaAsal?.let { java.util.TimeZone.setDefault(it) }
-    }
 
     private val p = ThrowawayProvider()
 
