@@ -94,7 +94,7 @@ class MailnesiaProvider : MailProvider {
                 if (akhir < 0) break
                 val blok = body.substring(awal, akhir)
                 dari = akhir + "</item>".length
-                val judul = tagXml(blok, "title")
+                val judul = tagXml(blok, "title").trim()
                 val tautan = tagXml(blok, "link").trim()
                 val isi = tagXml(blok, "description").trim()
                 val tanggal = tagXml(blok, "pubDate").trim()
