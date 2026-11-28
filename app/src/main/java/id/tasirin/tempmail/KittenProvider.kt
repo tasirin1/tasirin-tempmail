@@ -50,6 +50,12 @@ class KittenProvider : MailProvider {
     @Volatile
     private var refWilayah: Map<String, String> = emptyMap()
 
+    // Alamat pemilik refWilayah saat ini (issue #227, pola
+    // #213/#220): disetel bersama penggantian peta sesudah
+    // fetch berhasil.
+    @Volatile
+    private var alamatWilayah: String = ""
+
     private fun enc(s: String): String = URLEncoder.encode(s, "UTF-8")
 
     override fun fetchInbox(alamat: String): List<MailItem> {
@@ -110,10 +116,17 @@ class KittenProvider : MailProvider {
             }
         }
         refWilayah = wilayah
+        alamatWilayah = alamat
         return hasilAkhir
     }
 
     override fun fetchDetail(alamat: String, item: MailItem): MailDetail {
+        // Penjaga alamat (issue #227): peta wilayah milik alamat
+        // terakhir yang berhasil diambil — detail untuk alamat
+        // lain tidak dilayani dari peta itu.
+        if (alamatWilayah.isNotBlank() && alamatWilayah != alamat) {
+            throw IllegalStateException("Alamat sudah berganti")
+        }
         var region = refWilayah[item.id]
         if (region == null) {
             // Cadangan pola IsProvider: segarkan daftar (mengisi ulang
