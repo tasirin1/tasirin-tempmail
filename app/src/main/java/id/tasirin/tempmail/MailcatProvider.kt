@@ -1,8 +1,6 @@
 package id.tasirin.tempmail
 
 import org.json.JSONObject
-import java.text.SimpleDateFormat
-import java.util.Locale
 
 // Layanan Mailcat (mailcat.ai) — API JSON berbasis token per kotak
 // (terverifikasi langsung 2026-11-29, termasuk email uji yang tiba
@@ -199,31 +197,6 @@ class MailcatProvider : MailProvider {
         // dipotong ke milidetik dulu (parser ketat menolak pecahan
         // lebih panjang — pelajaran CI v0.11.0). internal supaya
         // terkunci tes unit. Nilai tidak sah menghasilkan teks kosong.
-        internal fun waktuLokal(iso: String): String {
-            val mentah = iso.trim()
-            if (mentah.isEmpty()) return ""
-            val t = Regex("""\.(\d+)""").replace(mentah) {
-                "." + it.groupValues[1].take(3).padEnd(3, '0')
-            }
-            for (pola in arrayOf(
-                "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'",
-                "yyyy-MM-dd'T'HH:mm:ss'Z'",
-                "yyyy-MM-dd'T'HH:mm:ss.SSSXXX",
-                "yyyy-MM-dd'T'HH:mm:ssXXX"
-            )) {
-                try {
-                    val masuk = SimpleDateFormat(pola, Locale.US)
-                    masuk.isLenient = false
-                    if (pola.endsWith("'Z'")) {
-                        masuk.timeZone = java.util.TimeZone.getTimeZone("UTC")
-                    }
-                    val parsed = masuk.parse(t) ?: continue
-                    return SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).format(parsed)
-                } catch (e: Exception) {
-                    // Coba format berikutnya.
-                }
-            }
-            return ""
-        }
+        internal fun waktuLokal(iso: String): String = WaktuIso.urai(iso)
     }
 }

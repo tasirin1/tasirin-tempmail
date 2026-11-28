@@ -2,9 +2,7 @@ package id.tasirin.tempmail
 
 import org.json.JSONObject
 import java.net.URLEncoder
-import java.text.SimpleDateFormat
 import java.util.Date
-import java.util.Locale
 
 // Layanan Catchmail (catchmail.io) — API JSON tanpa sesi dan tanpa
 // kunci (terverifikasi langsung 2026-11-28, termasuk email uji yang
@@ -126,34 +124,6 @@ class CatchmailProvider : MailProvider {
         // "2026-11-28T14:03:49.753000+00:00" (ISO 8601 dari API) ->
         // "yyyy-MM-dd HH:mm" zona waktu perangkat. internal supaya
         // terkunci tes unit. Nilai tidak sah menghasilkan teks kosong.
-        internal fun waktuLokal(iso: String): String {
-            val mentah = iso.trim()
-            if (mentah.isEmpty()) return ""
-            // API mengirim pecahan detik 6 digit (mikro); parser
-            // ketat menolaknya sebagai milidetik di luar rentang
-            // 0-999, jadi potong dulu ke 3 digit milidetik.
-            val t = Regex("""\.(\d+)""").replace(mentah) {
-                "." + it.groupValues[1].take(3).padEnd(3, '0')
-            }
-            for (pola in arrayOf(
-                "yyyy-MM-dd'T'HH:mm:ss.SSSXXX",
-                "yyyy-MM-dd'T'HH:mm:ssXXX",
-                "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'",
-                "yyyy-MM-dd'T'HH:mm:ss'Z'"
-            )) {
-                try {
-                    val masuk = SimpleDateFormat(pola, Locale.US)
-                    masuk.isLenient = false
-                    if (pola.endsWith("'Z'")) {
-                        masuk.timeZone = java.util.TimeZone.getTimeZone("UTC")
-                    }
-                    val parsed = masuk.parse(t) ?: continue
-                    return SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).format(parsed)
-                } catch (e: Exception) {
-                    // Coba format berikutnya.
-                }
-            }
-            return ""
-        }
+        internal fun waktuLokal(iso: String): String = WaktuIso.urai(iso)
     }
 }
