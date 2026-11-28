@@ -165,8 +165,12 @@ object OtpExtractor {
                         }
                         val kata = segmen.split(Regex("\\s+"))
                             .filter { it.isNotBlank() }
+                        // Tanda baca ekor tempel dilepas dulu
+                        // (issue #248): "Gunakan:" adalah label
+                        // perintah yang sama dengan "Gunakan".
                         val perintahTunggal = kata.size == 1 &&
-                            kata[0].lowercase(java.util.Locale.ROOT) in kataPerintah
+                            kata[0].trimEnd(':', ',', '.', ';')
+                                .lowercase(java.util.Locale.ROOT) in kataPerintah
                         if (segmen.any { it.isLetter() } && perintahTunggal) {
                             perintahMenyelamatkan = true
                         }
