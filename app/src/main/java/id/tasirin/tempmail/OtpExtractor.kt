@@ -198,7 +198,16 @@ object OtpExtractor {
                             .dropWhile { it == ' ' || it == '\t' }
                             .takeWhile { it.isLetter() }
                             .lowercase(java.util.Locale.ROOT)
-                        if (sesudahAngka in kataSatuanBukanKode) continue
+                        // Sufiks posesif dilepas (issue #253):
+                        // "poinnya"/"diskonmu" tetap satuan.
+                        val satuanPolos = sesudahAngka
+                            .removeSuffix("nya").removeSuffix("mu")
+                            .removeSuffix("ku")
+                        if (sesudahAngka in kataSatuanBukanKode ||
+                            satuanPolos in kataSatuanBukanKode
+                        ) {
+                            continue
+                        }
                     }
                 }
             }
