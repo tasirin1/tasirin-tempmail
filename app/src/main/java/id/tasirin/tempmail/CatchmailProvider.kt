@@ -26,7 +26,10 @@ class CatchmailProvider : MailProvider {
     override fun domains(): List<String> = DOMAINS
 
     override fun alamatAcak(domain: String?): String {
-        val d = domain?.takeIf { it in DOMAINS } ?: DOMAINS[0]
+        // Fallback domain acak dari daftar resmi — seragam
+        // dengan PlusProvider (issue #228); provider berdomain
+        // tunggal (Restmail/Kitten/Mailnesia) tidak punya pilihan.
+        val d = domain?.takeIf { it in DOMAINS } ?: DOMAINS.random()
         return AddressGenerator.randomLocalPart() + "@" + d
     }
 
