@@ -268,15 +268,12 @@ class MainActivity : AppCompatActivity() {
                 spinnerSiap = true
                 setEmail(tersimpan)
             }
-            p.tanpaSesi -> {
+            else -> {
                 // Pembuatan alamat selalu di thread latar (issue #65):
                 // kontrak provider tidak menjamin alamatAcak bebas
                 // jaringan, jadi jangan panggil dari thread UI.
-                spinnerSiap = true
-                tvEmail.text = "Menyiapkan alamat…"
-                buatAlamatBaru(acak = true, pesanSalin = null)
-            }
-            else -> {
+                // Cabang tanpaSesi dan sesi isinya sama — dulu
+                // terduplikasi dua kali (issue #184).
                 spinnerSiap = true
                 tvEmail.text = "Menyiapkan alamat…"
                 buatAlamatBaru(acak = true, pesanSalin = null)
@@ -386,10 +383,6 @@ class MainActivity : AppCompatActivity() {
         when {
             dariSesi != null -> setEmail(dariSesi)
             !tersimpan.isNullOrBlank() -> setEmail(tersimpan)
-            p.tanpaSesi -> {
-                tvEmail.text = "Menyiapkan alamat…"
-                buatAlamatBaru(acak = true, pesanSalin = null)
-            }
             else -> {
                 tvEmail.text = "Menyiapkan alamat…"
                 buatAlamatBaru(acak = true, pesanSalin = null)
