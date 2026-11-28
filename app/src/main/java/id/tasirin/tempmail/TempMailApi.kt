@@ -65,7 +65,12 @@ object TempMailApi {
         // menjawab mail_list=[] yang hadir.
         val list = json.optJSONArray("mail_list")
             ?: throw IllegalStateException("tempmail.plus: respons tidak lengkap dari server")
-        val hasil = ArrayList<MailItem>()
+        // Terbaru dulu dijamin dari sisi aplikasi (issue #257,
+        // pola #241): urutan server tidak pernah terverifikasi.
+        // Stempel yang tak terurai menjadi Long.MIN_VALUE dan
+        // sortir stabil mempertahankan urutan servernya
+        // (degradasi aman).
+        val hasil = ArrayList<Pair<Long, MailItem>>()
         for (i in 0 until list.length()) {
             val m = list.optJSONObject(i) ?: continue
             val dari = m.optString("from_mail")
@@ -100,9 +105,13 @@ object TempMailApi {
             } else {
                 idMentah
             }
-            hasil.add(MailItem(id = idPesan, from = dari, subject = subjek, time = waktu))
+            hasil.add(
+                WaktuIso.keEpochMillis(waktu) to
+                    MailItem(id = idPesan, from = dari, subject = subjek, time = waktu)
+            )
         }
-        return hasil
+        hasil.sortByDescending { it.first }
+        return hasil.map { it.second }
     }
 
     fun fetchDetail(email: String, mailId: String): MailDetail {
