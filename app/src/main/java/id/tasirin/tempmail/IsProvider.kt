@@ -206,49 +206,28 @@ class IsProvider : MailProvider {
         if (alamat.isNotBlank() && alamatAktif.isNotBlank() && alamat != alamatAktif) {
             emptyList()
         } else {
-            // Satu kali pemulihan klien: penolakan HTTP dari server bisa
-            // berarti uuid klien tidak sah lagi → buang klien, buat baru,
-            // coba sekali lagi, dan laporkan alamat barunya ke UI
-            // (issue #82; pola yang sama dengan pemulihan #80).
-            // Kegagalan jaringan (bukan IllegalStateException HTTP)
-            // dilempar apa adanya tanpa merusak klien.
-            try {
-                ambilInboxSekali(alamat, dariPemulihan = false)
-            } catch (e: IllegalStateException) {
-                // Pemicu dipersempit seperti NowProvider (issue #108):
-                // hanya penolakan sesi 401/403/404 yang berarti uuid
-                // mati — 5xx/429 adalah server ngambek sesaat dan
-                // TIDAK boleh membuang alamat yang sehat.
-                val kodeHttp = Regex("HTTP (\\d+)").find(e.message ?: "")
-                    ?.groupValues?.get(1)?.toIntOrNull()
-                // Penolakan berbentuk {error} berstatus HTTP 200 juga
-                // bisa berarti uuid mati (issue #159): pesannya tidak
-                // memuat kode HTTP, jadi dikenali dari awalan pesan
-                // post(). Satu percobaan ulang dengan klien baru
-                // membuktikan bedanya — penolakan isi yang sah akan
-                // gagal lagi dengan pesan yang sama dan dilempar.
-                val ditolakIsi = (e.message ?: "").startsWith("tempmail.is menolak:")
-                if (kodeHttp == 401 || kodeHttp == 403 || kodeHttp == 404 || ditolakIsi) {
-                    resetKlien()
-                    try {
-                        val hasilBaru = ambilInboxSekali(alamat, dariPemulihan = true)
-                        if (alamatAktif.isNotBlank() && alamatAktif != alamat) {
-                            alamatDariServer = alamatAktif
-                        }
-                        hasilBaru
-                    } catch (e2: Exception) {
-                        // Pemulihan ikut gagal (issue #106): klien baru
-                        // mungkin sudah terbentuk — laporkan alamatnya
-                        // sebelum melempar, sama seperti NowProvider.
-                        if (alamatAktif.isNotBlank() && alamatAktif != alamat) {
-                            alamatDariServer = alamatAktif
-                        }
-                        throw e2
-                    }
-                } else {
-                    throw e
-                }
-            }
+            // Satu kali pemulihan klien: penolakan sesi dari server
+            // bisa berarti uuid klien tidak sah lagi -> buang klien,
+            // buat baru, coba sekali lagi, dan laporkan alamat
+            // barunya ke UI (issue #82). Pemicu dipersempit seperti
+            // NowProvider (issue #108): hanya penolakan sesi
+            // 401/403/404 dan penolakan {error} (issue #159) — 5xx/429
+            // adalah server ngambek sesaat dan TIDAK boleh membuang
+            // alamat yang sehat. Kegagalan jaringan dilempar apa
+            // adanya tanpa merusak klien. Urutan pulihnya dijalankan
+            // kerangka bersama (issue #165).
+            PemulihanSesi.jalankan(
+                alamatDiminta = alamat,
+                sinyalMati = { e ->
+                    val kode = PemulihanSesi.kodeHttp(e.message)
+                    kode == 401 || kode == 403 || kode == 404 ||
+                        (e.message ?: "").startsWith("tempmail.is menolak:")
+                },
+                reset = { resetKlien() },
+                alamatAktif = { alamatAktif },
+                laporAlamatBaru = { alamatDariServer = it },
+                ambil = { dariPemulihan -> ambilInboxSekali(alamat, dariPemulihan) }
+            )
         }
     }
 

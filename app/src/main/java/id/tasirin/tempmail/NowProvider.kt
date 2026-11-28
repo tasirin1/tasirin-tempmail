@@ -150,39 +150,18 @@ class NowProvider : MailProvider {
         // penggantinya tidak pernah dilaporkan ke UI — inbox mati
         // permanen diam-diam (issue #80). Kegagalan jaringan, HTTP
         // lain, dan respons rusak dilempar apa adanya TANPA merusak
-        // sesi: pemanggil menampilkan error dan mencoba lagi nanti.
-        try {
-            ambilInboxSekali(alamat, dariPemulihan = false)
-        } catch (e: IllegalStateException) {
-            val kode = Regex("HTTP (\\d+)").find(e.message ?: "")
-                ?.groupValues?.get(1)?.toIntOrNull()
-            if (kode == 401 || kode == 403 || kode == 404) {
-                resetSesi()
-                try {
-                    val hasilBaru = ambilInboxSekali(alamat, dariPemulihan = true)
-                    // Alamat sesi baru WAJIB dilaporkan: tanpa ini UI tetap
-                    // menampilkan alamat lama yang mati dan polling
-                    // berikutnya kena penjaga alamat basi selamanya (#80).
-                    if (alamatAktif.isNotBlank() && alamatAktif != alamat) {
-                        alamatDariServer = alamatAktif
-                    }
-                    hasilBaru
-                } catch (e2: Exception) {
-                    // Pemulihan ikut GAGAL (issue #106): sesi baru mungkin
-                    // sudah terbentuk di tengah jalan (alamatAktif sudah
-                    // alamat baru) — laporkan penyimpangannya sebelum
-                    // melempar, supaya UI menyelaraskan alamat pada
-                    // polling sukses berikutnya. Tanpa ini, penjaga
-                    // alamat basi menjawab kosong-sukses selamanya.
-                    if (alamatAktif.isNotBlank() && alamatAktif != alamat) {
-                        alamatDariServer = alamatAktif
-                    }
-                    throw e2
-                }
-            } else {
-                throw e
-            }
-        }
+        // sesi. Urutan pulihnya dijalankan kerangka bersama
+        // (issue #165).
+        PemulihanSesi.jalankan(
+            alamatDiminta = alamat,
+            sinyalMati = { e ->
+                PemulihanSesi.kodeHttp(e.message) in setOf(401, 403, 404)
+            },
+            reset = { resetSesi() },
+            alamatAktif = { alamatAktif },
+            laporAlamatBaru = { alamatDariServer = it },
+            ambil = { dariPemulihan -> ambilInboxSekali(alamat, dariPemulihan) }
+        )
     }
 
     // Wajib dipanggil sambil memegang kunciSesi.

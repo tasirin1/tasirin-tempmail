@@ -150,34 +150,23 @@ class DropMailProvider : MailProvider {
         // Satu kali pemulihan — HANYA untuk penolakan sesi/token oleh
         // server (HTTP 401/403 atau SESSION_NOT_FOUND). Kegagalan
         // jaringan dan HTTP lain dilempar apa adanya TANPA merusak
-        // sesi (pola issue #80).
-        try {
-            ambilInboxSekali(alamat, dariPemulihan = false)
-        } catch (e: IllegalStateException) {
-            val pesan = e.message ?: ""
-            val kode = Regex("HTTP (\\d+)").find(pesan)
-                ?.groupValues?.get(1)?.toIntOrNull()
-            val tokenDitolak = kode == 401 || kode == 403
-            val sesiMati = tokenDitolak || pesan.contains("SESSION_NOT_FOUND")
-            if (!sesiMati) throw e
-            resetSesi(buangToken = tokenDitolak)
-            try {
-                val hasilBaru = ambilInboxSekali(alamat, dariPemulihan = true)
-                // Alamat sesi baru WAJIB dilaporkan supaya UI
-                // menyelaraskan alamat (pola issue #80).
-                if (alamatAktif.isNotBlank() && alamatAktif != alamat) {
-                    alamatDariServer = alamatAktif
-                }
-                hasilBaru
-            } catch (e2: Exception) {
-                // Pemulihan ikut gagal: laporkan penyimpangan alamat
-                // sebelum melempar (pola issue #106).
-                if (alamatAktif.isNotBlank() && alamatAktif != alamat) {
-                    alamatDariServer = alamatAktif
-                }
-                throw e2
-            }
-        }
+        // sesi (pola issue #80). Urutan pulihnya dijalankan kerangka
+        // bersama (issue #165).
+        PemulihanSesi.jalankan(
+            alamatDiminta = alamat,
+            sinyalMati = { e ->
+                val kode = PemulihanSesi.kodeHttp(e.message)
+                kode == 401 || kode == 403 ||
+                    (e.message ?: "").contains("SESSION_NOT_FOUND")
+            },
+            reset = { e ->
+                val kode = PemulihanSesi.kodeHttp(e.message)
+                resetSesi(buangToken = kode == 401 || kode == 403)
+            },
+            alamatAktif = { alamatAktif },
+            laporAlamatBaru = { alamatDariServer = it },
+            ambil = { dariPemulihan -> ambilInboxSekali(alamat, dariPemulihan) }
+        )
     }
 
     // Wajib dipanggil sambil memegang kunciSesi.
