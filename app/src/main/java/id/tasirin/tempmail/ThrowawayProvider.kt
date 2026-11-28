@@ -103,8 +103,10 @@ class ThrowawayProvider : MailProvider {
         try {
             ambilInboxSekali(alamat, dariPemulihan = false)
         } catch (e: IllegalStateException) {
-            val pesan = e.message ?: ""
-            if (!pesan.contains("HTTP 404")) throw e
+            // Kode diekstrak sebagai angka lewat pengekstrak bersama
+            // (issue #183) — kemarin keputusan pulih bergantung pada
+            // substring "HTTP 404" di teks pesan gabungan.
+            if (PemulihanSesi.kodeHttp(e.message) != 404) throw e
             resetKotak()
             try {
                 val hasilBaru = ambilInboxSekali(alamat, dariPemulihan = true)
