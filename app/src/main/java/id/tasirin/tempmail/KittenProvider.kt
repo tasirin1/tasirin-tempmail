@@ -69,9 +69,11 @@ class KittenProvider : MailProvider {
     private fun enc(s: String): String = URLEncoder.encode(s, "UTF-8")
 
     override fun fetchInbox(alamat: String): List<MailItem> {
-        alamatDimintaTerakhir = alamat
         val lokal = alamat.substringBefore("@").trim()
         if (lokal.isEmpty()) return emptyList()
+        // Generasi disetel SESUDAH validasi (issue #251): alamat
+        // lokal kosong tidak boleh menekan penerbitan fetch sah.
+        alamatDimintaTerakhir = alamat
         // Instance HttpSesi per panggilan seperti tempmail.plus
         // (layanan tanpa sesi/kuki — issue #87).
         val hasil = HttpSesi().get("$BASE/list?recipient=${enc(lokal)}")

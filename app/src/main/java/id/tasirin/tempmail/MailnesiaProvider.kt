@@ -62,9 +62,11 @@ class MailnesiaProvider : MailProvider {
     private var alamatDimintaTerakhir: String = ""
 
     override fun fetchInbox(alamat: String): List<MailItem> {
-        alamatDimintaTerakhir = alamat
         val lokal = alamat.substringBefore("@").trim()
         if (lokal.isEmpty()) return emptyList()
+        // Generasi disetel SESUDAH validasi (issue #251): alamat
+        // lokal kosong tidak boleh menekan penerbitan fetch sah.
+        alamatDimintaTerakhir = alamat
         // Instance HttpSesi per panggilan seperti tempmail.plus
         // (layanan tanpa sesi/kuki — issue #87). Nama lokal masuk
         // segmen path: pakai encPath, bukan encoder query (issue #74).
