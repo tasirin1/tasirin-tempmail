@@ -69,8 +69,29 @@ class KittenProvider : MailProvider {
     private fun enc(s: String): String = URLEncoder.encode(s, "UTF-8")
 
     override fun fetchInbox(alamat: String): List<MailItem> {
+        val (items, peta) = ambilInboxLengkap(alamat)
+        terbitkan(alamat, peta)
+        return items
+    }
+
+    // Terbitkan peta wilayah + label di bawah gerbang generasi
+    // (issue #240).
+    private fun terbitkan(alamat: String, peta: Map<String, String>) {
+        synchronized(kunciWilayah) {
+            if (alamat == alamatDimintaTerakhir) {
+                refWilayah = peta
+                alamatWilayah = alamat
+            }
+        }
+    }
+
+    // Ambil daftar + peta wilayah tanpa menerbitkan apa pun;
+    // fetchDetail memakai peta hasil ambilnya SENDIRI (#258).
+    private fun ambilInboxLengkap(
+        alamat: String
+    ): Pair<List<MailItem>, Map<String, String>> {
         val lokal = alamat.substringBefore("@").trim()
-        if (lokal.isEmpty()) return emptyList()
+        if (lokal.isEmpty()) return emptyList<MailItem>() to emptyMap()
         // Generasi disetel SESUDAH validasi (issue #251): alamat
         // lokal kosong tidak boleh menekan penerbitan fetch sah.
         alamatDimintaTerakhir = alamat
@@ -128,14 +149,7 @@ class KittenProvider : MailProvider {
                 wilayah[item.id] = region
             }
         }
-        synchronized(kunciWilayah) {
-            // Gerbang generasi (issue #240).
-            if (alamat == alamatDimintaTerakhir) {
-                refWilayah = wilayah
-                alamatWilayah = alamat
-            }
-        }
-        return hasilAkhir
+        return hasilAkhir to wilayah
     }
 
     override fun fetchDetail(alamat: String, item: MailItem): MailDetail {
@@ -150,17 +164,14 @@ class KittenProvider : MailProvider {
         }
         var region = regionAwal
         if (region == null) {
-            // Cadangan pola IsProvider: segarkan daftar (mengisi ulang
-            // peta wilayah) lalu cari lagi. Pembacaan kedua di bawah
-            // kunci yang sama + penjaga divalidasi ulang (issue
-            // #249): peta bisa sudah berganti alamat di sela fetch.
-            fetchInbox(alamat)
-            region = synchronized(kunciWilayah) {
-                if (alamatWilayah.isNotBlank() && alamatWilayah != alamat) {
-                    throw IllegalStateException("Alamat sudah berganti")
-                }
-                refWilayah[item.id]
-            } ?: throw IllegalStateException("Email tidak ditemukan (mungkin sudah terhapus)")
+            // Cadangan: segarkan daftar lalu cari di peta hasil
+            // ambil SENDIRI (issue #258), bukan membaca ulang peta
+            // bersama yang penerbitannya bisa ditekan gerbang
+            // generasi di tengah rotasi.
+            val (_, petaSendiri) = ambilInboxLengkap(alamat)
+            terbitkan(alamat, petaSendiri)
+            region = petaSendiri[item.id]
+                ?: throw IllegalStateException("Email tidak ditemukan (mungkin sudah terhapus)")
         }
         val hasil = HttpSesi().get("$BASE/getHtml?region=${enc(region)}&key=${enc(item.id)}")
         if (hasil.kode !in 200..299) {
