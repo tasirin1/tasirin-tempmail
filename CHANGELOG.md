@@ -4,6 +4,35 @@ Semua perubahan penting proyek ini dicatat di berkas ini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 versi mengikuti [Semantic Versioning](https://semver.org/).
 
+## [0.12.6] - 2026-11-29
+
+### Fixed
+
+- Hasil audit ronde 6 (8 temuan terverifikasi, issue #252–#259:
+  1 Sedang, 7 Rendah — semuanya diperbaiki di rilis ini):
+  - **Regresi #242 diperbaiki tuntas:** kata satuan yang
+    membatalkan penyelamatan perintah kini hanya dinilai pada
+    baris yang sama dengan angkanya — kata "Poin" di baris
+    berikutnya atau sesudah kalimat lain tidak lagi membuang
+    OTP yang sah (#252); kata satuan bersufiks posesif
+    ("poinnya", "diskonmu") kini dikenali sebagai satuan
+    (#253).
+  - Mailcat: pembeda penolakan API kini mensyaratkan penanda
+    gabungan "mailcat.ai/errors" — nama host polos di body
+    JSON gerbang tidak lagi lolos (#254); komentar basi yang
+    bertentangan dengan aturan itu dicabut (#255).
+  - tempmail.now: satu penguraian waktu untuk tampilan +
+    kunci urutan (sebelumnya dua kali per pesan) (#256).
+    tempmail.plus: daftar kini diurutkan terbaru-dulu dari
+    sisi aplikasi — semua jalur daftar kini seragam (#257).
+  - Detail InboxKitten/Restmail/Mailnesia: jalur fallback
+    kini memakai data hasil ambilnya sendiri, bukan membaca
+    ulang cache bersama — penekanan gerbang generasi di
+    tengah rotasi tidak lagi menggagalkan detail yang
+    datanya baru saja berhasil diambil (#258). Restmail
+    menyusul pola validasi: nama lokal di-trim dan alamat
+    kosong ditolak sebelum generasi disetel (#259).
+
 ## [0.12.5] - 2026-11-29
 
 ### Fixed
