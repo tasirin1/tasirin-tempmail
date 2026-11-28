@@ -89,7 +89,14 @@ internal object WaktuIso {
             "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'",
             "yyyy-MM-dd'T'HH:mm:ss'Z'",
             "yyyy-MM-dd'T'HH:mm:ss.SSS",
-            "yyyy-MM-dd'T'HH:mm:ss"
+            "yyyy-MM-dd'T'HH:mm:ss",
+            // Bentuk berpisah spasi (issue #260): field time
+            // tempmail.plus adalah teks tampilan server yang
+            // konsisten dengan format ini — tanpa pola ini kunci
+            // epoch pengurutan #257 selalu Long.MIN_VALUE.
+            "yyyy-MM-dd HH:mm:ss.SSS",
+            "yyyy-MM-dd HH:mm:ss",
+            "yyyy-MM-dd HH:mm"
         )) {
             // Wajib SELURUH string terpakai (issue #203): parse
             // awalan saja akan membuang ekor zona tak lazim (mis.

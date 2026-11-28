@@ -56,4 +56,15 @@ class WaktuIsoTest : TesZonaUtc() {
         assertEquals("", WaktuIso.urai("2026-11-28T21:10:49+0000"))
         assertEquals(Long.MIN_VALUE, WaktuIso.keEpochMillis("2026-11-28T21:10:49+0000"))
     }
+
+    @Test
+    fun bentukSpasiTerurai() {
+        // Issue #260: format berpisah spasi (field time
+        // tempmail.plus) harus menghasilkan epoch nyata, bukan
+        // Long.MIN_VALUE — kalau tidak, pengurutan #257 no-op.
+        val epoch = WaktuIso.keEpochMillis("2026-11-29 06:10:49")
+        assertTrue(epoch > 0)
+        assertEquals("2026-11-29 06:10", WaktuIso.urai("2026-11-29 06:10:49"))
+        assertEquals("2026-11-29 06:10", WaktuIso.urai("2026-11-29 06:10"))
+    }
 }
