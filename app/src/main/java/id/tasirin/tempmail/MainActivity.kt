@@ -254,7 +254,8 @@ class MainActivity : AppCompatActivity() {
         val dariSesi = p.alamatAktif()
         val tersimpan = if (p.tanpaSesi) {
             val prefs = getSharedPreferences("tempmail", Context.MODE_PRIVATE)
-            prefs.getString("email_" + p.id, null) ?: prefs.getString("email", null)
+            prefs.getString("email_" + p.id, null)
+                ?: warisanSesuaiDomain(prefs.getString("email", null), p)
         } else null
         when {
             dariSesi != null -> {
@@ -526,16 +527,32 @@ class MainActivity : AppCompatActivity() {
         super.onDestroy()
     }
 
+    // Alamat warisan dari kunci bersama lama "email" (issue #157):
+    // hanya diterima bila domainnya memang milik layanan ini —
+    // tanpa cek ini alamat layanan A terpasang sebagai alamat
+    // layanan B, dan inbox yang dicek tidak akan pernah berisi.
+    // domains() provider tanpa sesi adalah daftar lokal konstan
+    // (kontrak MailProvider), aman dipanggil dari thread UI.
+    private fun warisanSesuaiDomain(alamat: String?, p: MailProvider): String? {
+        if (alamat.isNullOrBlank()) return null
+        val domain = alamat.substringAfter("@", "")
+        if (domain.isBlank()) return null
+        return alamat.takeIf {
+            p.domains().any { d -> d.equals(domain, ignoreCase = true) }
+        }
+    }
+
     // Ganti alamat aktif: simpan, kosongkan tampilan, langsung cek inbox.
     private fun setEmail(alamat: String) {
         generasiAlamat++
         alamatSekarang = alamat
         tvEmail.text = alamat
-        // Simpanan per layanan; kunci lama "email" tetap ditulis untuk
-        // layanan asal supaya tidak ada yang kehilangan alamatnya.
+        // Simpanan per layanan saja (issue #157): kunci bersama
+        // "email" tidak ditulis lagi — alamat dari kunci itu pernah
+        // terpasang ke layanan yang salah karena dibaca tanpa cek
+        // domain (lihat warisanSesuaiDomain).
         val editor = getSharedPreferences("tempmail", Context.MODE_PRIVATE).edit()
             .putString("email_" + providerAktif.id, alamat)
-        if (providerAktif.tanpaSesi) editor.putString("email", alamat)
         editor.apply()
         synchronized(idSudahDicek) { idSudahDicek.clear() }
         synchronized(gagalAmbilIsi) { gagalAmbilIsi.clear() }
