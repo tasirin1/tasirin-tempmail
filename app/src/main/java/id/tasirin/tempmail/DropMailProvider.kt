@@ -1,8 +1,6 @@
 package id.tasirin.tempmail
 
 import org.json.JSONObject
-import java.text.SimpleDateFormat
-import java.util.Locale
 
 // Layanan DropMail (dropmail.me) — API GraphQL berbasis token + sesi
 // (terverifikasi langsung 2026-11-25, termasuk email uji yang tiba
@@ -233,17 +231,6 @@ class DropMailProvider : MailProvider {
         // "2026-11-25T11:43:07+00:00" (ISO 8601 dari GraphQL) ->
         // "yyyy-MM-dd HH:mm" zona waktu perangkat. internal supaya
         // terkunci tes unit. Nilai tidak sah menghasilkan teks kosong.
-        internal fun waktuLokal(iso: String): String {
-            val t = iso.trim()
-            if (t.isEmpty()) return ""
-            return try {
-                val masuk = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssXXX", Locale.US)
-                masuk.isLenient = false
-                val parsed = masuk.parse(t) ?: return ""
-                SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).format(parsed)
-            } catch (e: Exception) {
-                ""
-            }
-        }
+        internal fun waktuLokal(iso: String): String = WaktuIso.urai(iso)
     }
 }
