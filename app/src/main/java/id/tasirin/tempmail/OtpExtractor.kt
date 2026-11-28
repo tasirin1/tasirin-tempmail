@@ -198,11 +198,11 @@ object OtpExtractor {
                         // boleh dilewati (issue #264): "4455,
                         // poin", "4455 (poin)", "4455 — poin".
                         val sesudahMentah = teks.substring(m.range.last + 1)
-                            .dropWhile { it == ' ' || it == '\t' }
+                            .dropWhile { it == ' ' || it == '\t' || it == '\u00A0' }
                         val sesudahPisah =
                             if (sesudahMentah.firstOrNull() in pemisahSatuan) {
                                 sesudahMentah.substring(1)
-                                    .dropWhile { it == ' ' || it == '\t' }
+                                    .dropWhile { it == ' ' || it == '\t' || it == '\u00A0' }
                             } else {
                                 sesudahMentah
                             }

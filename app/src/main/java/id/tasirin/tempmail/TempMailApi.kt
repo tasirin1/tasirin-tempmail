@@ -193,7 +193,11 @@ object TempMailApi {
                 else -> "&" // amp
             }
         }
-        return t.replace(reSpasi, " ")
+        // NBSP dari entitas numerik (&#160;/&#xA0;) dinormalkan
+        // ke spasi biasa (issue #265): entitas bernama &nbsp;
+        // sudah jadi spasi di dekoder, yang numerik lolos
+        // sebagai U+00A0 utuh dan menghalangi pembaca hilir.
+        return t.replace('\u00A0', ' ').replace(reSpasi, " ")
             .replace(reBaris3, "\n\n")
             .trim()
     }
