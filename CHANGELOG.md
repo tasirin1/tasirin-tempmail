@@ -4,6 +4,48 @@ Semua perubahan penting proyek ini dicatat di berkas ini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 versi mengikuti [Semantic Versioning](https://semver.org/).
 
+## [0.12.2] - 2026-11-29
+
+### Fixed
+
+- Hasil audit ronde 2 (19 temuan terverifikasi, issue #200–#218:
+  1 Tinggi, 2 Sedang, 16 Rendah — semuanya diperbaiki di rilis
+  ini):
+  - **Regresi maraton v0.12.1 sendiri (#200, Tinggi):**
+    `OtpExtractor` bisa crash IndexOutOfBounds untuk email yang
+    kalimatnya berakhir tepat di ujung jendela konteks ("Gunakan
+    kode ini. 445566") — scan inbox berulang gagal, salin
+    otomatis mati, dan detail email pemicu tidak bisa dibuka
+    selama email itu ada. Kini berhenti dengan benar di akhir
+    teks; penjaga konteks juga memutus pada baris baru (#216).
+  - Pemulihan detail ThrowawayMail/Mailcat yang gagal di tengah
+    (pembuatan kotak pengganti ikut gagal) tidak lagi membuat
+    inbox macet diam-diam di alamat mati — alamat aktif kini
+    selalu dilaporkan ke UI (#201).
+  - ThrowawayMail: 404 pada satu pesan tidak lagi selalu
+    dianggap kotak mati — dibuktikan lewat probe daftar pesan;
+    kotak sehat dan email lain di dalamnya tidak ikut terbuang
+    (#202). Mailcat: 403 sesaat (gerbang bot) dibuktikan lewat
+    probe inbox sebelum kotak dibuang (#209).
+  - Waktu: stempel berformat offset tak lazim (+0000) tidak
+    lagi terurai sebagian lalu terbaca sebagai waktu lokal
+    (#203); tempmail.now menormalkan waktu server ke tampilan
+    lokal (#206); Restmail dan Catchmail mengurutkan daftar
+    menurut instan terurai, bukan string mentah/urutan server
+    (#210, #215); DropMail mengurai stempel sekali saja (#205).
+  - tempmail.is: jawaban domain kosong sesaat tidak lagi
+    lengket seumur sesi (#204).
+  - Cache isi Restmail/Mailnesia hanya dilayani untuk alamat
+    pemiliknya (#213); sidik sintetis Mailnesia memakai sidik
+    bersama dan memuat isi (#211); nama custom tidak lagi
+    kehilangan huruf di locale Turki (#214).
+  - HttpSesi: perbandingan host alihan tidak peka huruf (#207).
+  - Alamat warisan tidak dibuang diam-diam bila daftar domain
+    kosong; kontrak provider tanpa sesi dikunci tes (#217).
+  - Kerangka: pemulihan inbox Throwaway/Mailcat pindah ke
+    PemulihanSesi bersama (#212), parser WaktuIso disatukan
+    (#208), blok patok zona tes disatukan ke kelas dasar (#218).
+
 ## [0.12.1] - 2026-11-29
 
 ### Fixed
