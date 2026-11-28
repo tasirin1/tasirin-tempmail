@@ -56,6 +56,10 @@ class KittenProvider : MailProvider {
     @Volatile
     private var alamatWilayah: String = ""
 
+    // Kunci pasangan (peta wilayah, label alamatnya): keduanya
+    // ditulis/dibaca sebagai satu kesatuan (issue #239).
+    private val kunciWilayah = Any()
+
     private fun enc(s: String): String = URLEncoder.encode(s, "UTF-8")
 
     override fun fetchInbox(alamat: String): List<MailItem> {
@@ -115,8 +119,10 @@ class KittenProvider : MailProvider {
                 wilayah[item.id] = region
             }
         }
-        refWilayah = wilayah
-        alamatWilayah = alamat
+        synchronized(kunciWilayah) {
+            refWilayah = wilayah
+            alamatWilayah = alamat
+        }
         return hasilAkhir
     }
 
@@ -124,10 +130,13 @@ class KittenProvider : MailProvider {
         // Penjaga alamat (issue #227): peta wilayah milik alamat
         // terakhir yang berhasil diambil — detail untuk alamat
         // lain tidak dilayani dari peta itu.
-        if (alamatWilayah.isNotBlank() && alamatWilayah != alamat) {
-            throw IllegalStateException("Alamat sudah berganti")
+        val regionAwal = synchronized(kunciWilayah) {
+            if (alamatWilayah.isNotBlank() && alamatWilayah != alamat) {
+                throw IllegalStateException("Alamat sudah berganti")
+            }
+            refWilayah[item.id]
         }
-        var region = refWilayah[item.id]
+        var region = regionAwal
         if (region == null) {
             // Cadangan pola IsProvider: segarkan daftar (mengisi ulang
             // peta wilayah) lalu cari lagi.

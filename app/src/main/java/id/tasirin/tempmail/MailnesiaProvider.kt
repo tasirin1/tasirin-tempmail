@@ -51,6 +51,10 @@ class MailnesiaProvider : MailProvider {
     @Volatile
     private var alamatCache: String = ""
 
+    // Kunci pasangan (cache isi, label alamatnya): keduanya
+    // ditulis/dibaca sebagai satu kesatuan (issue #239).
+    private val kunciCache = Any()
+
     override fun fetchInbox(alamat: String): List<MailItem> {
         val lokal = alamat.substringBefore("@").trim()
         if (lokal.isEmpty()) return emptyList()
@@ -67,8 +71,10 @@ class MailnesiaProvider : MailProvider {
             throw IllegalStateException("Mailnesia: respons bukan RSS (mungkin halaman perantara)")
         }
         val pasangan = uraiRss(hasil.body)
-        isiTerakhir.gantiSemua(pasangan.associate { it.first.id to it.second })
-        alamatCache = alamat
+        synchronized(kunciCache) {
+            isiTerakhir.gantiSemua(pasangan.associate { it.first.id to it.second })
+            alamatCache = alamat
+        }
         return pasangan.map { it.first }
     }
 
@@ -76,8 +82,10 @@ class MailnesiaProvider : MailProvider {
         // Cache hanya dilayani untuk alamat pemiliknya (issue
         // #213): tanpa kunci alamat, isi alamat lama bisa tampil
         // sesudah pengguna berganti alamat.
-        if (alamatCache.isBlank() || alamatCache == alamat) {
-            isiTerakhir[item.id]?.let { return it }
+        synchronized(kunciCache) {
+            if (alamatCache.isBlank() || alamatCache == alamat) {
+                isiTerakhir[item.id]?.let { return it }
+            }
         }
         // Cadangan pola IsProvider/Kitten: segarkan daftar (mengisi
         // ulang cache isi) lalu cari lagi.

@@ -48,6 +48,12 @@ class RestmailProvider : MailProvider {
     @Volatile
     private var alamatCache: String = ""
 
+    // Kunci pasangan (cache isi, label alamatnya): keduanya
+    // ditulis/dibaca sebagai satu kesatuan (issue #239) — tanpa
+    // kunci, thread lain bisa membaca cache alamat baru berlabel
+    // alamat lama di sela dua penulisan.
+    private val kunciCache = Any()
+
     override fun fetchInbox(alamat: String): List<MailItem> {
         val nama = alamat.substringBefore("@")
         val hasil = HttpSesi().get("$BASE/mail/${TempMailApi.encPath(nama)}")
@@ -94,8 +100,10 @@ class RestmailProvider : MailProvider {
         // #174 di DropMail): perbandingan leksikografis string
         // mentah rapuh terhadap campuran format pecahan/Z.
         mentah.sortByDescending { it.first }
-        isiTerakhir.gantiSemua(mentah.associate { it.second.id to it.third })
-        alamatCache = alamat
+        synchronized(kunciCache) {
+            isiTerakhir.gantiSemua(mentah.associate { it.second.id to it.third })
+            alamatCache = alamat
+        }
         return mentah.map { it.second }
     }
 
@@ -103,8 +111,10 @@ class RestmailProvider : MailProvider {
         // Cache hanya dilayani untuk alamat pemiliknya (issue
         // #213): tanpa kunci alamat, isi alamat lama bisa tampil
         // sesudah pengguna berganti alamat.
-        if (alamatCache.isBlank() || alamatCache == alamat) {
-            isiTerakhir[item.id]?.let { return it }
+        synchronized(kunciCache) {
+            if (alamatCache.isBlank() || alamatCache == alamat) {
+                isiTerakhir[item.id]?.let { return it }
+            }
         }
         fetchInbox(alamat)
         return isiTerakhir[item.id]
