@@ -83,6 +83,14 @@ class MailcatProvider : MailProvider {
         throw IllegalStateException("mailcat.ai tidak mendukung nama sendiri")
     }
 
+    // Vonis 403 (issue #221): penolakan token dari API berbentuk
+    // JSON problem-details; 403 gerbang bot/rate-limit berbentuk
+    // HTML/teks. Hanya yang pertama bukti token mati — gerbang
+    // yang memblokir seluruh host akan menjawab 403 di SEMUA
+    // jalur, jadi probe dua-jalur saja tidak cukup membedakan.
+    private fun penolakanApi(body: String): Boolean =
+        body.trimStart().startsWith("{")
+
     override fun fetchInbox(alamat: String): List<MailItem> = synchronized(kunciSesi) {
         // Panggilan untuk alamat yang sudah ditinggalkan dijawab
         // kosong (pola issue #44).
@@ -122,6 +130,12 @@ class MailcatProvider : MailProvider {
             return emptyList()
         }
         val hasil = http.get("$BASE/inbox", headerToken())
+        if (hasil.kode == 403 && !penolakanApi(hasil.body)) {
+            // Gerbang sesaat, bukan token mati (issue #221): pesan
+            // TANPA pola "HTTP <kode>" supaya PemulihanSesi tidak
+            // memicu reset sesi.
+            throw IllegalStateException("Mailcat: ditolak gerbang sesaat, coba lagi")
+        }
         if (hasil.kode !in 200..299) throw IllegalStateException("Mailcat: HTTP ${hasil.kode}")
         // Field daftar hilang dari respons 200 = gangguan, bukan
         // inbox kosong (issue #177).
@@ -156,6 +170,13 @@ class MailcatProvider : MailProvider {
         }
         pastikanKotak()
         val hasil = http.get("$BASE/emails/${TempMailApi.encPath(item.id)}", headerToken())
+        if (hasil.kode == 403 && !penolakanApi(hasil.body)) {
+            // 403 non-JSON = gerbang bot/rate-limit (issue #221),
+            // bukan penolakan token — kotak tidak dibuang.
+            throw IllegalStateException(
+                "Mailcat: akses ditolak sesaat (gerbang), coba lagi"
+            )
+        }
         if (hasil.kode == 403) {
             // 403 bisa berarti gerbang bot/rate-limit sesaat, bukan
             // token mati (issue #209): buktikan dulu lewat daftar
@@ -167,11 +188,18 @@ class MailcatProvider : MailProvider {
                     "Mailcat: akses ditolak sesaat (HTTP 403), coba lagi"
                 )
             }
+            if (probe.kode == 403 && !penolakanApi(probe.body)) {
+                // Gerbang menyeluruh (issue #221): kedua jalur
+                // ditolak gerbang yang sama — bukan bukti token.
+                throw IllegalStateException(
+                    "Mailcat: akses ditolak sesaat (gerbang), coba lagi"
+                )
+            }
             if (probe.kode != 401 && probe.kode != 403) {
                 throw IllegalStateException("Mailcat: HTTP ${probe.kode}")
             }
-            // Token terbukti ditolak di dua jalur — pulihkan di
-            // blok 401/403 bersama di bawah.
+            // Token terbukti ditolak API di dua jalur — pulihkan
+            // di blok 401/403 bersama di bawah.
         }
         if (hasil.kode == 401 || hasil.kode == 403) {
             // Token ditolak — pulihkan seperti fetchInbox (issue
