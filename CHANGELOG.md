@@ -4,6 +4,20 @@ Semua perubahan penting proyek ini dicatat di berkas ini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 versi mengikuti [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+
+- Pembaruan dependensi (PR Dependabot #193–#199, dikerjakan
+  atas perintah owner): Android Gradle Plugin 8.7.3 → 9.5.3
+  (PR #194 diterapkan manual karena konflik dengan bump
+  Kotlin; AGP 9 memakai Kotlin built-in — plugin
+  kotlin.android dilepas dari modul dan kotlinOptions diganti
+  kotlin.compilerOptions), Gradle wrapper 8.11.1 → 9.9.2,
+  Kotlin 2.0.21 → 2.4.21, appcompat 1.7.0 → 1.8.0, dan
+  actions checkout/setup-java/upload-artifact ke versi
+  terbaru. Build CI hijau pada kombinasi baru ini.
+
 ## [0.12.6] - 2026-11-29
 
 ### Fixed
