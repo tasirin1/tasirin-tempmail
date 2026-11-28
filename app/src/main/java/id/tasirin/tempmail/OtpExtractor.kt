@@ -84,8 +84,19 @@ object OtpExtractor {
         return false
     }
 
-    fun extract(teks: String): String? {
-        if (teks.isBlank()) return null
+    // Batas pindai extract() (issue #186): isi email bisa sebesar
+    // batas body HttpSesi (2 MB) dan extract dipanggil per email —
+    // kode verifikasi praktis selalu di awal isi, jadi memindai
+    // seluruh teks raksasa hanya memboroskan CPU/baterai.
+    private const val BATAS_PINDAI = 20_000
+
+    fun extract(teksMentah: String): String? {
+        if (teksMentah.isBlank()) return null
+        val teks = if (teksMentah.length > BATAS_PINDAI) {
+            teksMentah.substring(0, BATAS_PINDAI)
+        } else {
+            teksMentah
+        }
         for (m in polaKonteks.findAll(teks)) {
             // Lewati frasa "kode pos" — angka sesudahnya kode pos.
             if (kodePosUntukAngkaIni(teks, m)) continue

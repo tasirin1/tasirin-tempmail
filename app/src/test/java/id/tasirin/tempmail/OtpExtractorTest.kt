@@ -378,4 +378,14 @@ class OtpExtractorTest {
             )
         )
     }
+
+    @Test
+    fun pindaiDibatasiAwalTeks() {
+        // Issue #186: kode di awal teks panjang tetap ketemu; kode
+        // jauh sesudah batas pindai memang tidak dicari.
+        val awal = "Kode kamu 445566. " + "x".repeat(30_000)
+        assertEquals("445566", OtpExtractor.extract(awal))
+        val jauh = "x".repeat(30_000) + " Kode kamu 445566"
+        assertNull(OtpExtractor.extract(jauh))
+    }
 }
