@@ -61,8 +61,34 @@ class RestmailProvider : MailProvider {
     private var alamatDimintaTerakhir: String = ""
 
     override fun fetchInbox(alamat: String): List<MailItem> {
+        val (items, peta) = ambilInboxLengkap(alamat)
+        terbitkan(alamat, peta)
+        return items
+    }
+
+    // Terbitkan cache+label di bawah gerbang generasi (issue
+    // #240): hanya fetch untuk alamat terakhir-diminta.
+    private fun terbitkan(alamat: String, peta: Map<String, MailDetail>) {
+        synchronized(kunciCache) {
+            if (alamat == alamatDimintaTerakhir) {
+                isiTerakhir.gantiSemua(peta)
+                alamatCache = alamat
+            }
+        }
+    }
+
+    // Ambil daftar + peta isi tanpa menerbitkan apa pun.
+    // fetchDetail memakai peta hasil ambilnya SENDIRI (issue
+    // #258): bergantung penerbitan cache membuatnya gagal bila
+    // gerbang generasi menekan penerbitan di tengah rotasi.
+    private fun ambilInboxLengkap(
+        alamat: String
+    ): Pair<List<MailItem>, Map<String, MailDetail>> {
+        // Validasi + trim SEBELUM generasi disetel (issue #259,
+        // pola #251 di Kitten/Mailnesia).
+        val nama = alamat.substringBefore("@").trim()
+        if (nama.isEmpty()) return emptyList<MailItem>() to emptyMap()
         alamatDimintaTerakhir = alamat
-        val nama = alamat.substringBefore("@")
         val hasil = HttpSesi().get("$BASE/mail/${TempMailApi.encPath(nama)}")
         if (hasil.kode !in 200..299) {
             throw IllegalStateException("Restmail: HTTP ${hasil.kode}")
@@ -107,15 +133,8 @@ class RestmailProvider : MailProvider {
         // #174 di DropMail): perbandingan leksikografis string
         // mentah rapuh terhadap campuran format pecahan/Z.
         mentah.sortByDescending { it.first }
-        synchronized(kunciCache) {
-            // Gerbang generasi (issue #240): fetch basi yang
-            // selesai belakangan tidak boleh memundurkan label.
-            if (alamat == alamatDimintaTerakhir) {
-                isiTerakhir.gantiSemua(mentah.associate { it.second.id to it.third })
-                alamatCache = alamat
-            }
-        }
-        return mentah.map { it.second }
+        return mentah.map { it.second } to
+            mentah.associate { it.second.id to it.third }
     }
 
     override fun fetchDetail(alamat: String, item: MailItem): MailDetail {
@@ -127,16 +146,13 @@ class RestmailProvider : MailProvider {
                 isiTerakhir[item.id]?.let { return it }
             }
         }
-        fetchInbox(alamat)
-        // Pembacaan fallback di bawah kunci + label divalidasi
-        // ulang (issue #250): cache bisa sudah berganti alamat
-        // di sela fetch.
-        synchronized(kunciCache) {
-            if (alamatCache.isBlank() || alamatCache == alamat) {
-                isiTerakhir[item.id]?.let { return it }
-            }
-        }
-        throw IllegalStateException("Email tidak ditemukan (mungkin sudah terhapus)")
+        // Fallback memakai peta hasil ambil SENDIRI (issue
+        // #258), bukan membaca ulang cache yang penerbitannya
+        // bisa ditekan gerbang generasi di tengah rotasi.
+        val (_, petaSendiri) = ambilInboxLengkap(alamat)
+        terbitkan(alamat, petaSendiri)
+        return petaSendiri[item.id]
+            ?: throw IllegalStateException("Email tidak ditemukan (mungkin sudah terhapus)")
     }
 
     companion object {
