@@ -88,8 +88,15 @@ class MailcatProvider : MailProvider {
     // HTML/teks. Hanya yang pertama bukti token mati — gerbang
     // yang memblokir seluruh host akan menjawab 403 di SEMUA
     // jalur, jadi probe dua-jalur saja tidak cukup membedakan.
-    private fun penolakanApi(body: String): Boolean =
-        body.trimStart().startsWith("{")
+    private fun penolakanApi(body: String): Boolean {
+        // Diperkuat (issue #235): gerbang pun bisa menjawab JSON,
+        // jadi wajib ada tanda problem-details khas API (field
+        // status/title atau tautan /errors/) — bukan sekadar '{'.
+        val b = body.trimStart()
+        return b.startsWith("{") &&
+            (b.contains("\"status\"") || b.contains("\"title\"") ||
+                b.contains("/errors/"))
+    }
 
     override fun fetchInbox(alamat: String): List<MailItem> = synchronized(kunciSesi) {
         // Panggilan untuk alamat yang sudah ditinggalkan dijawab
