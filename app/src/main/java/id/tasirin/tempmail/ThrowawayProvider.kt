@@ -129,22 +129,28 @@ class ThrowawayProvider : MailProvider {
         val hasil = http.get("$BASE/mailboxes/${TempMailApi.encPath(kotakId)}/messages")
         if (hasil.kode !in 200..299) throw IllegalStateException("ThrowawayMail: HTTP ${hasil.kode}")
         val arr = uraiJsonArray(hasil.body)
-        val hasilAkhir = ArrayList<MailItem>()
+        // Terbaru dulu dijamin dari sisi aplikasi (issue #241,
+        // pola #215): urutan server tidak pernah terverifikasi,
+        // jadi urutkan menurut received_at terurai — satu urai
+        // untuk tampilan + kunci (uraiDanEpoch #205).
+        val mentah = ArrayList<Pair<Long, MailItem>>()
         for (i in 0 until arr.length()) {
             // Satu elemen rusak dilewati saja (pola issue #109).
             val m = arr.optJSONObject(i) ?: continue
             val idPesan = m.optString("message_id")
             if (idPesan.isBlank()) continue
-            hasilAkhir.add(
-                MailItem(
+            val (tampil, epoch) = WaktuIso.uraiDanEpoch(m.optString("received_at"))
+            mentah.add(
+                epoch to MailItem(
                     id = idPesan,
                     from = tampilPengirim(m.optString("from_name"), m.optString("from_address")),
                     subject = m.optString("subject"),
-                    time = waktuLokal(m.optString("received_at"))
+                    time = tampil
                 )
             )
         }
-        return hasilAkhir
+        mentah.sortByDescending { it.first }
+        return mentah.map { it.second }
     }
 
     override fun fetchDetail(alamat: String, item: MailItem): MailDetail = synchronized(kunciSesi) {
