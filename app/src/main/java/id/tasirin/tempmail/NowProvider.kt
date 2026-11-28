@@ -188,10 +188,14 @@ class NowProvider : MailProvider {
             alamatAktif = dilaporkan
             alamatDariServer = dilaporkan
         }
+        // Field emails hilang dari respons 200 = gangguan,
+        // bukan inbox kosong (issue #236, pola #177/#222/#223):
+        // menelannya mengosongkan cache isi tanpa pesan.
         val arr = json.optJSONArray("emails")
+            ?: throw IllegalStateException("tempmail.now: respons tidak lengkap dari server")
         val hasilList = ArrayList<MailItem>()
         val isiBaru = HashMap<String, MailDetail>()
-        for (i in 0 until (arr?.length() ?: 0)) {
+        for (i in 0 until arr.length()) {
             // Satu elemen bukan objek dilewati saja: pengambilan .now
             // bersifat daftar-penuh, elemen lain tetap sehat — jangan
             // gagalkan seluruh inbox berulang tiap polling (issue #109).
