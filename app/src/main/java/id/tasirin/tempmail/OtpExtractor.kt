@@ -248,7 +248,15 @@ object OtpExtractor {
                     ) {
                         k++
                     }
-                    if (k >= teks.length) hasil.add(i)
+                    // Teks habis sesudah titik (+ spasi/tab/titik):
+                    // batas kalimat di akhir string (issue #200).
+                    // Wajib berhenti di sini — membaca teks[k]
+                    // berikutnya melempar IndexOutOfBounds (regresi
+                    // refactor posisiBatasKalimat dari #185).
+                    if (k >= teks.length) {
+                        hasil.add(i)
+                        continue
+                    }
                     val berikut = teks[k]
                     if (berikut == '\n' || berikut.isUpperCase() || berikut.isDigit()) {
                         hasil.add(i)

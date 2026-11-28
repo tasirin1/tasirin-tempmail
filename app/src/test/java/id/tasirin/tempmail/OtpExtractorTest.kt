@@ -388,4 +388,14 @@ class OtpExtractorTest {
         val jauh = "x".repeat(30_000) + " Kode kamu 445566"
         assertNull(OtpExtractor.extract(jauh))
     }
+
+    @Test
+    fun batasKalimatDiAkhirJendelaTidakCrash() {
+        // Issue #200 (regresi refactor #185): titik yang memenuhi
+        // syarat di ujung string yang diperiksa tidak boleh membaca
+        // indeks di luar teks. Kedua bentuk ini dulu melempar
+        // StringIndexOutOfBoundsException.
+        assertEquals("445566", OtpExtractor.extract("Gunakan kode ini. 445566"))
+        assertEquals("4455", OtpExtractor.extract("Kode pos tercatat. Gunakan 4455 untuk masuk."))
+    }
 }
