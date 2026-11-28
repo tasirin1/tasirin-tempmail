@@ -72,7 +72,13 @@ internal object WaktuIso {
                 if (pola.endsWith("'Z'")) {
                     masuk.timeZone = TimeZone.getTimeZone("UTC")
                 }
-                masuk.parse(t)?.let { return it }
+                // Wajib SELURUH string terpakai (issue #203):
+                // parse() biasa menerima awalan saja dan membuang
+                // ekor zona tak lazim (mis. +0000) diam-diam,
+                // sehingga stempel UTC terbaca sebagai waktu lokal.
+                val posisi = java.text.ParsePosition(0)
+                val hasil = masuk.parse(t, posisi)
+                if (hasil != null && posisi.index == t.length) return hasil
             } catch (e: Exception) {
                 // Coba pola berikutnya.
             }

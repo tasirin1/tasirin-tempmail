@@ -63,4 +63,12 @@ class WaktuIsoTest {
         assertEquals("", WaktuIso.uraiUtc(""))
         assertEquals("", WaktuIso.uraiUtc("2026-13-01T00:00:00"))
     }
+
+    @Test
+    fun offsetTakLazimDitolakBukanDibacaLokal() {
+        // Issue #203: "+0000" tanpa titik dua tidak boleh terurai
+        // sebagian lalu dibaca sebagai waktu lokal perangkat.
+        assertEquals("", WaktuIso.urai("2026-11-28T21:10:49+0000"))
+        assertEquals(Long.MIN_VALUE, WaktuIso.keEpochMillis("2026-11-28T21:10:49+0000"))
+    }
 }
