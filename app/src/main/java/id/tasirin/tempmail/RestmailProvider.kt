@@ -80,8 +80,10 @@ class RestmailProvider : MailProvider {
                 )
             )
         }
-        // Terbaru dulu: date ISO 8601 Zulu sebanding leksikografis.
-        mentah.sortByDescending { it.first }
+        // Terbaru dulu menurut INSTAN terurai (issue #210, pola
+        // #174 di DropMail): perbandingan leksikografis string
+        // mentah rapuh terhadap campuran format pecahan/Z.
+        mentah.sortByDescending { WaktuIso.keEpochMillis(it.first) }
         isiTerakhir.gantiSemua(mentah.associate { it.second.id to it.third })
         return mentah.map { it.second }
     }
