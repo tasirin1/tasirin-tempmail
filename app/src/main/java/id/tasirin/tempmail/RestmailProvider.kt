@@ -97,11 +97,18 @@ class RestmailProvider : MailProvider {
         private val DOMAINS = listOf("restmail.net")
         private const val BASE = "https://restmail.net"
 
-        // "from" berbentuk array [{address, name}] — ambil address
-        // pengirim pertama.
+        // "from" berbentuk array [{address, name}] — ambil pengirim
+        // pertama; nama tampil didahulukan bila ada (issue #182),
+        // konsisten dengan ThrowawayProvider.
         internal fun pengirimPertama(from: JSONArray?): String {
             val o = from?.optJSONObject(0) ?: return ""
-            return o.optString("address")
+            val alamat = o.optString("address").trim()
+            val nama = o.optString("name").trim()
+            return if (nama.isNotBlank() && alamat.isNotBlank() && nama != alamat) {
+                "$nama <$alamat>"
+            } else {
+                alamat.ifBlank { nama }
+            }
         }
 
         // "2026-11-28T21:10:49.000Z" (ISO 8601 Zulu dari API) ->
