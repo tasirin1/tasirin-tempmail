@@ -156,10 +156,32 @@ class ThrowawayProvider : MailProvider {
         if (alamat.isNotBlank() && alamatAktif.isNotBlank() && alamat != alamatAktif) {
             throw IllegalStateException("Alamat sudah berganti")
         }
+        // Sesi belum terbentuk sama sekali (proses baru) sementara
+        // alamat yang diminta bukan alamat sesi ini (issue #161):
+        // jangan membuat kotak BARU diam-diam lalu mencari id lama
+        // di sana — pasti tidak ketemu dan membingungkan.
+        if (alamat.isNotBlank() && alamatAktif.isBlank()) {
+            throw IllegalStateException("Alamat sudah berganti")
+        }
         pastikanKotak()
         val hasil = http.get(
             "$BASE/mailboxes/${TempMailApi.encPath(kotakId)}/messages/${TempMailApi.encPath(item.id)}"
         )
+        if (hasil.kode == 404) {
+            // Kotak kedaluwarsa (umur ±10 menit) — pulihkan seperti
+            // fetchInbox (issue #161): buang kotak mati, buat kotak
+            // baru, laporkan alamatnya ke UI. Isi email lama memang
+            // sudah hilang bersama kotaknya; sampaikan itu dengan
+            // jelas, bukan error mentah "HTTP 404".
+            resetKotak()
+            pastikanKotak()
+            if (alamatAktif.isNotBlank() && alamatAktif != alamat) {
+                alamatDariServer = alamatAktif
+            }
+            throw IllegalStateException(
+                "Email tidak ditemukan (kotak sudah kedaluwarsa, alamat baru dibuat)"
+            )
+        }
         if (hasil.kode !in 200..299) throw IllegalStateException("ThrowawayMail: HTTP ${hasil.kode}")
         val root = uraiJson(hasil.body)
         val teks = root.optString("text").takeIf { it.isNotBlank() }
