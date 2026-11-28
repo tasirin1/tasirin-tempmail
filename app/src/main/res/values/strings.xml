@@ -16,4 +16,5 @@
     <string name="tombol_segarkan">Segarkan</string>
     <string name="judul_kotak_masuk">Kotak masuk</string>
     <string name="kotak_kosong">Belum ada email masuk. Kotak masuk dicek otomatis tiap 8 detik.</string>
+    <string name="logo_desc">Logo Tasirin TempMail</string>
 </resources>

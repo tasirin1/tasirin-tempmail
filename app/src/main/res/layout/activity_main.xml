@@ -18,7 +18,7 @@
             android:layout_width="52dp"
             android:layout_height="52dp"
             android:background="@drawable/bg_logo"
-            android:contentDescription="Logo Tasirin TempMail"
+            android:contentDescription="@string/logo_desc"
             android:padding="10dp"
             android:src="@drawable/ic_launcher_foreground" />
 
