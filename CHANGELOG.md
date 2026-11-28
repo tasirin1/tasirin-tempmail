@@ -4,6 +4,56 @@ Semua perubahan penting proyek ini dicatat di berkas ini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 versi mengikuti [Semantic Versioning](https://semver.org/).
 
+## [0.12.1] - 2026-11-29
+
+### Fixed
+
+- Hasil audit menyeluruh semua area (36 temuan terverifikasi,
+  issue #157–#192: 12 Sedang, 24 Rendah; 33 diperbaiki di rilis
+  ini, 3 ditutup sebagai batas desain layanan — #175, #180, #192):
+  - Alamat warisan dari kunci simpanan lama tidak lagi terpasang
+    ke layanan yang salah — domainnya kini dicocokkan dengan
+    layanan aktif (#157), dan callback pembuatan alamat tidak
+    lagi menulis prefs/clipboard dari Activity yang sudah mati
+    (#168).
+  - Macet permanen sesi terputus: token DropMail yang ditolak
+    lewat HTTP 200 + errors GraphQL kini disembuhkan (#158), dan
+    penolakan {error} tempmail.is ikut memicu pemulihan klien
+    (#159); cache domain klien lama ikut dibuang saat reset
+    (#160, #176).
+  - Buka detail email di ThrowawayMail/Mailcat tidak lagi error
+    mentah saat kotak/token kedaluwarsa — dipulihkan dan
+    dilaporkan dengan jelas (#161, #162).
+  - Id cadangan Restmail memakai sidik isi ganda — dua email
+    tidak lagi tertukar isinya (#163); sidik yang sama kini
+    dipakai tempmail.is/.now (#170) dan Restmail menampilkan nama
+    pengirim (#182).
+  - Parser waktu disatukan ke satu implementasi bersama
+    (WaktuIso) untuk semua provider (#164, #169, #171); urutan
+    DropMail menurut instan terurai, bukan leksikografis (#174).
+  - Kerangka pemulihan sesi disatukan (PemulihanSesi) untuk
+    tempmail.is, tempmail.now, dan DropMail (#165); sinyal pulih
+    ThrowawayMail kini dari kode HTTP angka (#183).
+  - HttpSesi: alihan manual meneruskan header pemanggil (#172)
+    dan toples kuki dibatasi per host (#173).
+  - Catchmail/Mailcat: field daftar yang hilang dari respons
+    dilaporkan sebagai gangguan, bukan inbox kosong semu (#177);
+    detail Mailcat punya cadangan HTML (#178); judul RSS
+    Mailnesia di-trim (#179).
+  - OTP: jendela konteks tidak lagi menyeberangi batas kalimat
+    (nomor pesanan kalimat berikut tidak diklaim sebagai kode,
+    #185) dan pemindaian dibatasi 20 ribu karakter awal (#186).
+  - Tes: zona waktu dipatok UTC di semua tes waktu (sebelumnya
+    gagal di mesin WIB, #166) dan tes baru untuk IsProvider,
+    NowProvider, dan KotakIsi (#167).
+  - Kebersihan: cabang `when` ganda digabung (#184), import mati
+    dibuang (#181), buildConfig dimatikan (#187),
+    contentDescription logo pindah ke strings.xml (#190).
+  - CI: lintDebug kini berjalan di workflow Build (#189),
+    Dependabot mingguan untuk Gradle + Actions (#188), dan kata
+    sandi keystore diteruskan lewat environment, bukan argumen
+    proses (#191).
+
 ## [0.12.0] - 2026-11-29
 
 ### Added
