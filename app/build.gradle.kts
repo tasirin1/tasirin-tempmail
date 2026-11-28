@@ -11,8 +11,8 @@ android {
         applicationId = "id.tasirin.tempmail"
         minSdk = 26
         targetSdk = 35
-        versionCode = 35
-        versionName = "0.12.3"
+        versionCode = 36
+        versionName = "0.12.4"
     }
 
     signingConfigs {

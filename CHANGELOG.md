@@ -4,6 +4,42 @@ Semua perubahan penting proyek ini dicatat di berkas ini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 versi mengikuti [Semantic Versioning](https://semver.org/).
 
+## [0.12.4] - 2026-11-29
+
+### Fixed
+
+- Hasil audit ronde 4 (11 temuan terverifikasi, issue #231–#241:
+  2 Sedang, 9 Rendah — semuanya diperbaiki di rilis ini):
+  - **Sisa regresi penjaga OTP:** kalimat perintah tunggal
+    sesudah baris baru ("Gunakan 4455 untuk masuk") kini
+    mengklaim kodenya lagi, dan SEMUA baris baru di jendela
+    dinilai — pemutus yang lebih awal tidak lagi tertutup
+    segmen label-nilai kosong di baris terakhir (#231, #233).
+    Semua `lowercase()` di OtpExtractor memakai Locale.ROOT
+    (#234).
+  - **Penjaga alamat provider sesi (bentuk #201):** penjaga
+    babak pertama dan kedua di tempmail.is, tempmail.now, dan
+    DropMail kini melaporkan alamat aktif — pembuatan sesi
+    diam-diam beralamat berbeda tidak lagi memacetkan inbox
+    di alamat mati tanpa kabar (#232).
+  - Mailcat: pembeda penolakan API diperkuat — 403 JSON saja
+    tidak cukup, wajib ada tanda problem-details khas API
+    (field status/title atau tautan /errors/) (#235).
+  - Field daftar yang hilang dari respons 200 kini dianggap
+    gangguan juga di tempmail.now (emails) dan tempmail.plus
+    (mail_list), menyusul pola yang sama di layanan lain
+    (#236, #237). Sisa `arr!!` mubazir di tempmail.is dibuang
+    (#238).
+  - Cache isi Restmail/Mailnesia dan peta wilayah InboxKitten:
+    pasangan (isi, label alamat) kini ditulis dan dibaca di
+    bawah satu kunci, dan hanya fetch untuk alamat yang
+    terakhir diminta yang boleh menerbitkan labelnya — fetch
+    basi yang selesai belakangan tidak memundurkan label
+    (#239, #240).
+  - ThrowawayMail: daftar kini diurutkan terbaru-dulu dari
+    sisi aplikasi menurut received_at, tidak lagi percaya
+    urutan mentah server (#241).
+
 ## [0.12.3] - 2026-11-29
 
 ### Fixed
