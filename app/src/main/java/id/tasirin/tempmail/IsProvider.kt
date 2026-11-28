@@ -333,6 +333,11 @@ class IsProvider : MailProvider {
         idDikenal.addAll(dikenalBatch)
         for ((idPesan, detail) in isiBaru) isiTerakhir.taruh(idPesan, detail)
         // Pesan baru dari server selalu lebih baru dari yang sudah ada.
+        // Urutan DI DALAM batch dinormalkan menurut id numerik
+        // menurun (issue #262): id monoton terhadap waktu menurut
+        // asumsi kursor kode ini sendiri; id sintetis tanpa angka
+        // tenggelam ke ekor batch.
+        baru.sortByDescending { it.id.toLongOrNull() ?: Long.MIN_VALUE }
         daftarPesan.addAll(0, baru)
         // Pangkas ekor (terlama): daftar delta tidak boleh tumbuh tanpa
         // batas selama alamat hidup (issue #86). Pesan terpangkas tidak
