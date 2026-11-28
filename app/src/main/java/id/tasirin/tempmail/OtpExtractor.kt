@@ -190,6 +190,7 @@ object OtpExtractor {
                         // (issue #242): "Pakai 4455 poin" adalah
                         // pernyataan jumlah, bukan perintah kode.
                         val sesudahAngka = teks.substring(m.range.last + 1)
+                            .dropWhile { !it.isLetter() }
                             .takeWhile { it.isLetter() }
                             .lowercase(java.util.Locale.ROOT)
                         if (sesudahAngka in kataSatuanBukanKode) continue
