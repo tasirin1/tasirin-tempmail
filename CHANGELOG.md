@@ -4,6 +4,22 @@ Semua perubahan penting proyek ini dicatat di berkas ini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 versi mengikuti [Semantic Versioning](https://semver.org/).
 
+## [0.12.14] - 2026-11-29
+
+### Fixed
+
+- Hasil audit ronde 14 (2 temuan terverifikasi, issue
+  #296–#297, keduanya Rendah kualitas tes — jaring pengaman
+  diperkuat, tidak ada perubahan perilaku aplikasi. Area A
+  bersih total empat ronde berturut-turut):
+  - Tes baru mengunci separuh tagXml dari perbaikan #294:
+    CDATA tak tertutup di title item tidak lagi bisa
+    menelan penutup link tanpa ketahuan CI (#296).
+  - Fixture tes #295 diperbaiki supaya sungguh berdaya
+    beda: deretan angkanya kini diawali spasi (batas kata
+    sungguhan), sehingga assertNull-nya gagal di kode lama
+    dan lulus di kode baru (#297).
+
 ## [0.12.13] - 2026-11-29
 
 ### Fixed
