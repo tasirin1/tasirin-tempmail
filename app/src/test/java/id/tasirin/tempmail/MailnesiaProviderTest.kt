@@ -279,4 +279,26 @@ class MailnesiaProviderTest : TesZonaUtc() {
         assertEquals("isi bersih", hasil[0].second.text)
         assertTrue(hasil[0].first.time.isNotBlank())
     }
+
+    @Test
+    fun uraiRssCdataTakTertutupDiTitleItemLinkTetapPulih() {
+        // Issue #296: separuh tagXml dari perbaikan #294 —
+        // CDATA tak tertutup di title ITEM tidak boleh
+        // menelan penutup link (di kode lama link hilang dan
+        // id jatuh ke sidik cadangan).
+        val feed = """
+            <rss version="2.0"><channel>
+              <item>
+                <title><![CDATA[Judul tak tertutup</title>
+                <link>https://mailnesia.com/mailbox/uji/888</link>
+                <description><![CDATA[isi utuh]]></description>
+                <pubDate>Wed, 25 Nov 2026 03:47:01 -0800</pubDate>
+              </item>
+            </channel></rss>
+        """.trimIndent()
+        val hasil = MailnesiaProvider.uraiRss(feed)
+        assertEquals(1, hasil.size)
+        assertEquals("888", hasil[0].first.id)
+        assertEquals("isi utuh", hasil[0].second.text)
+    }
 }
