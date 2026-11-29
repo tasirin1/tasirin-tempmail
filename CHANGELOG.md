@@ -4,6 +4,21 @@ Semua perubahan penting proyek ini dicatat di berkas ini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 versi mengikuti [Semantic Versioning](https://semver.org/).
 
+## [0.12.16] - 2026-11-29
+
+### Fixed
+
+- Hasil audit ronde 16 (1 temuan terverifikasi, issue #299,
+  Rendah — diperbaiki di rilis ini. Area A bersih total
+  enam ronde berturut-turut):
+  - Mailnesia: netralisasi CDATA tak tertutup pada
+    pencarian tag pembuka diperketat — kini hanya berlaku
+    bila tag penutup elemen penampung CDATA itu muncul
+    sebelum terminator CDATA pertama (CDATA sungguh tak
+    tertutup). Tag penutup liar di dalam CDATA yang sehat
+    (mis. penutup tebal di isi email) tidak lagi membuka
+    kembali lubang literal tag dari #298 (#299).
+
 ## [0.12.15] - 2026-11-29
 
 ### Fixed
