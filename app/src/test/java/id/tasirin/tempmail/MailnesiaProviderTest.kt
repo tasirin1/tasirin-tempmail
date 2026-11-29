@@ -323,4 +323,26 @@ class MailnesiaProviderTest : TesZonaUtc() {
         assertTrue(hasil[0].first.time.isNotBlank())
         assertTrue(hasil[0].second.text.contains("contoh format"))
     }
+
+    @Test
+    fun uraiRssTagPenutupLiarDiCdataSehatTidakMenetralkan() {
+        // Issue #299 (regresi #298): tag penutup liar di
+        // dalam CDATA description yang SEHAT, sebelum literal
+        // <pubDate>, tidak boleh membuat literal itu diterima
+        // sebagai tanggal sungguhan.
+        val feed = """
+            <rss version="2.0"><channel>
+              <item>
+                <title>Bahas HTML – a@b.com</title>
+                <link>https://mailnesia.com/mailbox/uji/111</link>
+                <description><![CDATA[contoh <b>tebal</b> lalu <pubDate>Kemarin</pubDate> ya]]></description>
+                <pubDate>Wed, 25 Nov 2026 03:47:01 -0800</pubDate>
+              </item>
+            </channel></rss>
+        """.trimIndent()
+        val hasil = MailnesiaProvider.uraiRss(feed)
+        assertEquals(1, hasil.size)
+        assertEquals("111", hasil[0].first.id)
+        assertTrue(hasil[0].first.time.isNotBlank())
+    }
 }

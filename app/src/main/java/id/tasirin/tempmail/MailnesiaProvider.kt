@@ -210,15 +210,31 @@ class MailnesiaProvider : MailProvider {
                 val buka = blok.lastIndexOf("<![CDATA[", awal)
                 val tutup = blok.lastIndexOf("]]>", awal)
                 if (buka <= tutup) break
-                // CDATA tak tertutup: pengaruhnya berhenti di
-                // tag penutup pertama sesudah pembukanya
-                // (penampungnya sudah selesai) — kandidat
-                // sesudah itu bukan lagi "di dalam CDATA".
-                // Tanpa ini, title ber-CDATA tak tertutup
-                // menelan pembuka link/description (bentrok
-                // dengan kasus #296).
-                val tutupTag = blok.indexOf("</", buka)
-                if (tutupTag >= 0 && tutupTag < awal) break
+                // Netralisasi (issue #299): CDATA hanya
+                // "tak tertutup di dalam penampungnya" bila
+                // tag penutup PENAMPUNG-nya (elemen terakhir
+                // yang membuka sebelum CDATA ini) muncul
+                // SEBELUM terminator CDATA pertama. Tag
+                // penutup liar di dalam CDATA sehat (mis.
+                // </b> di isi email) TIDAK menetralkan —
+                // tanpa syarat ini lubang #298 terbuka lagi
+                // untuk urutan penutup-sebelum-pembuka.
+                // Kasus #296 tetap tertangani: </title>
+                // memang penampung CDATA title.
+                val namaPenampung = listOf(
+                    "title", "link", "description", "pubDate"
+                ).map { it to blok.lastIndexOf("<$it>", buka) }
+                    .filter { it.second >= 0 }
+                    .maxByOrNull { it.second }?.first
+                val akhirCdata = blok.indexOf("]]>", buka)
+                val tutupPenampung = namaPenampung?.let {
+                    blok.indexOf("</$it>", buka)
+                } ?: -1
+                if (tutupPenampung >= 0 && tutupPenampung < awal &&
+                    (akhirCdata < 0 || tutupPenampung < akhirCdata)
+                ) {
+                    break
+                }
                 awal = blok.indexOf("<$tag>", awal + 1)
             }
             if (awal < 0) return ""
