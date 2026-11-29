@@ -111,7 +111,8 @@ object TempMailApi {
             )
         }
         hasil.sortByDescending { it.first }
-        return hasil.map { it.second }
+        // Satu id satu baris (issue #273, menyusul #263/#270).
+        return hasil.map { it.second }.distinctBy { it.id }
     }
 
     fun fetchDetail(email: String, mailId: String): MailDetail {

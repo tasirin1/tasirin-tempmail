@@ -164,7 +164,8 @@ class MailcatProvider : MailProvider {
             )
         }
         mentah.sortByDescending { it.first }
-        return mentah.map { it.second }
+        // Satu id satu baris (issue #273, menyusul #263/#270).
+        return mentah.map { it.second }.distinctBy { it.id }
     }
 
     override fun fetchDetail(alamat: String, item: MailItem): MailDetail = synchronized(kunciSesi) {

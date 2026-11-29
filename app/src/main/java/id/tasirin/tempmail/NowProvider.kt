@@ -234,7 +234,8 @@ class NowProvider : MailProvider {
         }
         isiTerakhir.gantiSemua(isiBaru)
         mentahList.sortByDescending { it.first }
-        return mentahList.map { it.second }
+        // Satu id satu baris (issue #273, menyusul #263/#270).
+        return mentahList.map { it.second }.distinctBy { it.id }
     }
 
 

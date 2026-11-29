@@ -222,8 +222,12 @@ class DropMailProvider : MailProvider {
         // string mentah (issue #174): perbandingan leksikografis
         // rapuh terhadap campuran format offset/Z/pecahan detik.
         mentah.sortByDescending { it.first }
-        isiTerakhir.gantiSemua(mentah.associate { it.second.id to it.third })
-        return mentah.map { it.second }
+        // Satu id satu baris (issue #273, menyusul #263/#270):
+        // daftar dan cache isi diturunkan dari himpunan
+        // ter-dedupe yang sama.
+        val unik = mentah.distinctBy { it.second.id }
+        isiTerakhir.gantiSemua(unik.associate { it.second.id to it.third })
+        return unik.map { it.second }
     }
 
     override fun fetchDetail(alamat: String, item: MailItem): MailDetail {
