@@ -254,4 +254,25 @@ class MailnesiaProviderTest : TesZonaUtc() {
         assertTrue(!teks.contains("<![CDATA["))
         assertTrue(!teks.contains("&amp;"))
     }
+
+    @Test
+    fun uraiRssCdataTakTertutupDiTitleTidakMengosongkanSaudara() {
+        // Issue #294 (regresi #291/#292): CDATA tak tertutup
+        // di title tidak boleh mengosongkan description dan
+        // pubDate item yang sama.
+        val feed = """
+            <rss version="2.0"><channel>
+              <item>
+                <title><![CDATA[Judul tak tertutup</title>
+                <link>https://mailnesia.com/mailbox/uji/777</link>
+                <description>isi bersih</description>
+                <pubDate>Wed, 25 Nov 2026 03:47:01 -0800</pubDate>
+              </item>
+            </channel></rss>
+        """.trimIndent()
+        val hasil = MailnesiaProvider.uraiRss(feed)
+        assertEquals(1, hasil.size)
+        assertEquals("isi bersih", hasil[0].second.text)
+        assertTrue(hasil[0].first.time.isNotBlank())
+    }
 }

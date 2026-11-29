@@ -207,8 +207,13 @@ class MailnesiaProvider : MailProvider {
             // sesudahnya tidak membocorkan markup mentah.
             var akhir = blok.indexOf("</$tag>", mulai)
             while (akhir >= 0) {
-                val bukaT = blok.lastIndexOf("<![CDATA[", akhir)
-                val tutupT = blok.lastIndexOf("]]>", akhir)
+                // Pindai CDATA dibatasi ke wilayah tag ini
+                // sendiri (issue #294): CDATA tak tertutup di
+                // tag saudara tidak boleh mengosongkan tag ini.
+                val bukaMentah = blok.lastIndexOf("<![CDATA[", akhir)
+                val tutupMentah = blok.lastIndexOf("]]>", akhir)
+                val bukaT = if (bukaMentah >= mulai) bukaMentah else -1
+                val tutupT = if (tutupMentah >= mulai) tutupMentah else -1
                 if (bukaT <= tutupT) break
                 akhir = blok.indexOf("</$tag>", akhir + 1)
             }
