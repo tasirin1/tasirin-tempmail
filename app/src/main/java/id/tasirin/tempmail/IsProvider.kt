@@ -322,17 +322,21 @@ class IsProvider : MailProvider {
                     TempMailApi.sidikTanpaId(dari + "|" + subjek + "|" + m.optString("body"))
             }
             if (idNum > kursorBaru) kursorBaru = idNum
+            // Baris DAN isi sama-sama hanya untuk kemunculan
+            // pertama id (issue #281): isi yang ditambahkan tanpa
+            // syarat membuat detail kemunculan terakhir menang
+            // sementara barisnya salinan pertama.
             if (dikenalBatch.add(idPesan)) {
                 baru.add(MailItem(id = idPesan, from = dari, subject = subjek, time = waktu))
-            }
-            isiBaru.add(
-                idPesan to MailDetail(
-                    from = dari,
-                    subject = subjek,
-                    date = waktu,
-                    text = m.optString("body")
+                isiBaru.add(
+                    idPesan to MailDetail(
+                        from = dari,
+                        subject = subjek,
+                        date = waktu,
+                        text = m.optString("body")
+                    )
                 )
-            )
+            }
         }
         // Batch utuh teruraikan — terapkan keadaan bersama sekarang.
         idTerbesar = kursorBaru
