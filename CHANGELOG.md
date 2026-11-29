@@ -4,6 +4,38 @@ Semua perubahan penting proyek ini dicatat di berkas ini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 versi mengikuti [Semantic Versioning](https://semver.org/).
 
+## [0.12.9] - 2026-11-29
+
+### Fixed
+
+- Hasil audit ronde 9 (7 temuan terverifikasi, issue
+  #273–#279, semuanya Rendah — semuanya diperbaiki di rilis
+  ini; 1 dugaan dibatalkan: pertukaran risiko #266 dinilai
+  ulang lewat port 1:1 dan keputusannya dipertahankan —
+  manfaatnya pola instruksi 2FA yang lazim, biayanya butuh
+  empat syarat sekaligus plus bentuk tunggal tak baku):
+  - Jaminan "satu id satu baris" kini berlaku di SEMUA
+    provider: tempmail.now, Mailcat, DropMail, dan
+    tempmail.plus ikut didedupe menurut id (#273).
+  - tempmail.is: id pesan yang hadir tapi non-numerik
+    (mis. UUID) tidak lagi runtuh ke id "0" bersama yang
+    saling menimpa — id string dipertahankan apa adanya,
+    kursor delta tetap hanya maju untuk id numerik (#274).
+  - Parser RSS Mailnesia sadar CDATA: literal "</item>"
+    di dalam isi email tidak lagi memotong item di
+    tengah (#278).
+  - Catchmail: pengupas kutip nama pengirim kini hanya
+    membuang pasangan kutip yang cocok — nama seperti
+    Bank "BCA" tidak rusak lagi (#275); alamat kosong di
+    dalam kurung tampil sebagai nama saja, bukan
+    "Nama <>" (#276).
+  - ThrowawayMail: pengirim tidak lagi tampil ganda
+    "a@b.com <a@b.com>" bila nama sama dengan alamat
+    (#277).
+  - Tes dedupe Mailnesia kini membuktikan salinan yang
+    menang adalah kemunculan pertama (kedua item fixture
+    dibuat berbeda isi) (#279).
+
 ## [0.12.8] - 2026-11-29
 
 ### Fixed
