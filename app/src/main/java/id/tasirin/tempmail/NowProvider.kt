@@ -195,8 +195,7 @@ class NowProvider : MailProvider {
             ?: throw IllegalStateException("tempmail.now: respons tidak lengkap dari server")
         // Terbaru dulu dijamin dari sisi aplikasi (issue #245,
         // pola #241): urutan server tidak pernah terverifikasi.
-        val mentahList = ArrayList<Pair<Long, MailItem>>()
-        val isiBaru = HashMap<String, MailDetail>()
+        val mentahList = ArrayList<Triple<Long, MailItem, MailDetail>>()
         for (i in 0 until arr.length()) {
             // Satu elemen bukan objek dilewati saja: pengambilan .now
             // bersifat daftar-penuh, elemen lain tetap sehat — jangan
@@ -223,19 +222,26 @@ class NowProvider : MailProvider {
             val (uraiTampil, epoch) = WaktuIso.uraiDanEpoch(mentahWaktu)
             val waktu = uraiTampil.ifBlank { mentahWaktu }
             mentahList.add(
-                epoch to MailItem(id = idPesan, from = dari, subject = subjek, time = waktu)
-            )
-            isiBaru[idPesan] = MailDetail(
-                from = dari,
-                subject = subjek,
-                date = waktu,
-                text = TempMailApi.htmlToText(m.optString("body"))
+                Triple(
+                    epoch,
+                    MailItem(id = idPesan, from = dari, subject = subjek, time = waktu),
+                    MailDetail(
+                        from = dari,
+                        subject = subjek,
+                        date = waktu,
+                        text = TempMailApi.htmlToText(m.optString("body"))
+                    )
+                )
             )
         }
-        isiTerakhir.gantiSemua(isiBaru)
         mentahList.sortByDescending { it.first }
-        // Satu id satu baris (issue #273, menyusul #263/#270).
-        return mentahList.map { it.second }.distinctBy { it.id }
+        // Dedupe SEBELUM cache dibangun (issue #280, pola
+        // DropMail #273): daftar dan cache isi diturunkan dari
+        // himpunan ter-dedupe yang sama, jadi baris dan detail
+        // selalu salinan yang sama.
+        val unik = mentahList.distinctBy { it.second.id }
+        isiTerakhir.gantiSemua(unik.associate { it.second.id to it.third })
+        return unik.map { it.second }
     }
 
 
