@@ -126,4 +126,30 @@ class MailnesiaProviderTest : TesZonaUtc() {
         assertTrue(hasil[0].first.id.startsWith("tanpa-id-"))
         assertEquals("isi saja", hasil[0].second.text)
     }
+
+    @Test
+    fun uraiRssMembuangIdKembar() {
+        // Issue #269 (dedupe #263 terkunci tes): item yang id
+        // tautannya sama hanya muncul sekali — kemunculan
+        // pertama di feed.
+        val feed = """
+            <rss version="2.0"><channel>
+              <item>
+                <title>Kode 111111 – a@b.com</title>
+                <link>https://mailnesia.com/mailbox/uji/1234567890</link>
+                <description><![CDATA[ isi pertama ]]></description>
+                <pubDate>Wed, 25 Nov 2026 03:47:01 -0800</pubDate>
+              </item>
+              <item>
+                <title>Kode 111111 – a@b.com</title>
+                <link>https://mailnesia.com/mailbox/uji/1234567890</link>
+                <description><![CDATA[ isi pertama ]]></description>
+                <pubDate>Wed, 25 Nov 2026 03:47:01 -0800</pubDate>
+              </item>
+            </channel></rss>
+        """.trimIndent()
+        val hasil = MailnesiaProvider.uraiRss(feed)
+        assertEquals(1, hasil.size)
+        assertEquals("1234567890", hasil[0].first.id)
+    }
 }

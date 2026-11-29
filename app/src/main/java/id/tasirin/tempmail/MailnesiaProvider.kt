@@ -99,9 +99,8 @@ class MailnesiaProvider : MailProvider {
         if (!hasil.body.contains("<rss") && !hasil.body.contains("<channel")) {
             throw IllegalStateException("Mailnesia: respons bukan RSS (mungkin halaman perantara)")
         }
-        // Satu id satu baris (issue #263, pola dedupe Kitten):
-        // kemunculan pertama di feed yang dipertahankan.
-        val pasangan = uraiRss(hasil.body).distinctBy { it.first.id }
+        // Dedupe satu id satu baris hidup di uraiRss (#263/#269).
+        val pasangan = uraiRss(hasil.body)
         return pasangan.map { it.first } to
             pasangan.associate { it.first.id to it.second }
     }
@@ -176,7 +175,10 @@ class MailnesiaProvider : MailProvider {
                     )
                 )
             }
-            return hasil
+            // Satu id satu baris (issue #263), di sini di fungsi
+            // murni supaya terkunci tes unit (issue #269):
+            // kemunculan pertama di feed yang dipertahankan.
+            return hasil.distinctBy { it.first.id }
         }
 
         // Isi satu tag XML dari blok item. Bungkus CDATA dibuka apa
