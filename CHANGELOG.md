@@ -4,6 +4,26 @@ Semua perubahan penting proyek ini dicatat di berkas ini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 versi mengikuti [Semantic Versioning](https://semver.org/).
 
+## [0.12.13] - 2026-11-29
+
+### Fixed
+
+- Hasil audit ronde 13 (2 temuan terverifikasi, issue
+  #294–#295, semuanya Rendah — semuanya diperbaiki di rilis
+  ini. Area A bersih total tiga ronde berturut-turut):
+  - Mailnesia: pindai CDATA pada pencarian penutup tag dan
+    pemindai item kini dibatasi ke wilayahnya sendiri —
+    CDATA tak tertutup di luar wilayah itu (mis. judul
+    kanal) tidak lagi menelan item/tag yang sehat (#294;
+    regresi kecil dari perbaikan ronde 12). CDATA tak
+    tertutup di DALAM item yang sama tetap membuat item
+    itu gugur utuh, sama seperti versi-versi sebelumnya.
+  - OtpExtractor: deretan angka yang menyeberangi titik
+    potong batas pindai (20.000 karakter) dibuang utuh —
+    ujung potongan tidak lagi menjadi batas kata palsu
+    yang membaca 6 digit pertama nomor panjang sebagai
+    kode verifikasi (#295).
+
 ## [0.12.12] - 2026-11-29
 
 ### Fixed
