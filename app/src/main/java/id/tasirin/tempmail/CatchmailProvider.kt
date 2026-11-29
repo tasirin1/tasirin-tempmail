@@ -147,10 +147,18 @@ class CatchmailProvider : MailProvider {
             // hitungan kutip di nama.
             val namaMentah = t.substring(0, awal).trim()
             val nama = when {
+                // Pasangan pembungkus hanya bila isi di
+                // antaranya TANPA kutip sama sekali (issue
+                // #289): nama berlapis kutip dibiarkan apa
+                // adanya, bukan dimutilasi.
                 namaMentah.length >= 2 &&
-                    namaMentah.first() == '"' && namaMentah.last() == '"' ->
+                    namaMentah.first() == '"' && namaMentah.last() == '"' &&
+                    !namaMentah.substring(1, namaMentah.length - 1).contains('"') ->
                     namaMentah.substring(1, namaMentah.length - 1).trim()
-                namaMentah.count { it == '"' } == 1 ->
+                // Kutip tunggal hanya dikupas bila di TEPI
+                // (issue #288): kutip di tengah nama dibiarkan.
+                namaMentah.count { it == '"' } == 1 &&
+                    (namaMentah.first() == '"' || namaMentah.last() == '"') ->
                     namaMentah.replace("\"", "").trim()
                 else -> namaMentah
             }

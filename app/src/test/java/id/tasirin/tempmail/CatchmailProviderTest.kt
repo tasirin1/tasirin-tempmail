@@ -84,6 +84,16 @@ class CatchmailProviderTest : TesZonaUtc() {
         assertEquals("a@b.com", CatchmailProvider.bersihkanPengirim("\" <a@b.com>"))
         // Issue #285: kurung kosong tanpa nama -> kosong.
         assertEquals("", CatchmailProvider.bersihkanPengirim("<>"))
+        // Issue #288: kutip tunggal di TENGAH nama dibiarkan.
+        assertEquals(
+            "A\"B <a@b.com>",
+            CatchmailProvider.bersihkanPengirim("A\"B <a@b.com>")
+        )
+        // Issue #289: nama berlapis kutip dibiarkan apa adanya.
+        assertEquals(
+            "\"\"\" <a@b.com>",
+            CatchmailProvider.bersihkanPengirim("\"\"\" <a@b.com>")
+        )
         assertEquals("", CatchmailProvider.bersihkanPengirim(""))
     }
 
