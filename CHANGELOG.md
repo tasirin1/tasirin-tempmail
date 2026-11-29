@@ -4,6 +4,42 @@ Semua perubahan penting proyek ini dicatat di berkas ini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 versi mengikuti [Semantic Versioning](https://semver.org/).
 
+## [0.12.8] - 2026-11-29
+
+### Fixed
+
+- Hasil audit ronde 8 (7 temuan terverifikasi, issue
+  #266–#272, semuanya Rendah — semuanya diperbaiki di rilis
+  ini; 3 dugaan lain dibatalkan dengan bukti, termasuk pola
+  waktu spasi yang berlaku global — format terverifikasi
+  semua provider memang ISO ber-T/berzona):
+  - Kata kerja Inggris "point" tidak lagi menelan kode OTP:
+    kata dwifungsi itu dikeluarkan dari himpunan kata
+    satuan (tetap "points"), sejajar keputusan #247 untuk
+    "type"/"input" — "Enter 4455; point the scanner..." kini
+    kodenya tertangkap (#266).
+  - Dedupe daftar kini seragam di semua provider daftar:
+    Catchmail dan ThrowawayMail ikut didedupe menurut id,
+    menyusul #263 (#270); dedupe Mailnesia dipindah ke
+    fungsi urai murni uraiRss supaya terkunci tes unit
+    (#269).
+  - Catchmail kini mempertahankan nama tampil pengirim
+    ("Nama <a@b.com>") sesuai konvensi #182, bukan
+    membuangnya (#272).
+  - Tes waktu: tafsir lokal pola waktu berpisah spasi kini
+    terkunci dengan tes berzona Asia/Jakarta — perubahan
+    zona diam-diam akan menggagalkan CI (#268).
+
+### Removed
+
+- Konfigurasi mati pasca-migrasi AGP 9: deklarasi versi
+  plugin Kotlin di build akar (tidak lagi diterapkan di
+  mana pun — versi Kotlin ditentukan AGP sendiri; PR
+  Dependabot untuknya sia-sia) dan baris kotlin.code.style
+  yang tidak lagi dibaca (#267).
+- RestmailProvider.waktuLokal yang yatim sejak #226
+  dihapus beserta tesnya, menyusul kelas #261 (#271).
+
 ## [0.12.7] - 2026-11-29
 
 ### Changed
