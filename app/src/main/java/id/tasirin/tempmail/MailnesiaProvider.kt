@@ -210,6 +210,15 @@ class MailnesiaProvider : MailProvider {
                 val buka = blok.lastIndexOf("<![CDATA[", awal)
                 val tutup = blok.lastIndexOf("]]>", awal)
                 if (buka <= tutup) break
+                // CDATA tak tertutup: pengaruhnya berhenti di
+                // tag penutup pertama sesudah pembukanya
+                // (penampungnya sudah selesai) — kandidat
+                // sesudah itu bukan lagi "di dalam CDATA".
+                // Tanpa ini, title ber-CDATA tak tertutup
+                // menelan pembuka link/description (bentrok
+                // dengan kasus #296).
+                val tutupTag = blok.indexOf("</", buka)
+                if (tutupTag >= 0 && tutupTag < awal) break
                 awal = blok.indexOf("<$tag>", awal + 1)
             }
             if (awal < 0) return ""
