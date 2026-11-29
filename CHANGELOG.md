@@ -4,6 +4,22 @@ Semua perubahan penting proyek ini dicatat di berkas ini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 versi mengikuti [Semantic Versioning](https://semver.org/).
 
+## [0.12.15] - 2026-11-29
+
+### Fixed
+
+- Hasil audit ronde 15 (1 temuan terverifikasi, issue #298,
+  Rendah — diperbaiki di rilis ini. Area A bersih total
+  lima ronde berturut-turut, Area C bersih ronde ini):
+  - Mailnesia: pencarian tag PEMBUKA kini sadar CDATA —
+    literal tag di dalam CDATA tag lain (mis. isi email
+    yang menyebut tag pubDate secara literal) tidak lagi
+    dibaca sebagai tag sungguhan: jam tampil tidak kosong
+    gara-gara literal, dan id pesan tidak tertukar ke
+    literal link di subjek. CDATA tak tertutup pengaruhnya
+    berhenti di tag penutup penampungnya, supaya title
+    rusak tidak menelan tag-tag sehat sesudahnya (#298).
+
 ## [0.12.14] - 2026-11-29
 
 ### Fixed
