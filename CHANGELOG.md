@@ -4,6 +4,27 @@ Semua perubahan penting proyek ini dicatat di berkas ini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 versi mengikuti [Semantic Versioning](https://semver.org/).
 
+## [0.12.11] - 2026-11-29
+
+### Fixed
+
+- Hasil audit ronde 11 (3 temuan terverifikasi, issue
+  #288–#290, semuanya Rendah — semuanya diperbaiki di rilis
+  ini; 1 dugaan dibatalkan: CDATA description tak tertutup
+  yang kini menghasilkan isi kosong dinilai pertukaran
+  yang dapat diterima, sejajar pembatalan ronde 10. Area A
+  ronde ini bersih total tanpa temuan):
+  - Catchmail: pengupas kutip nama pengirim diperketat —
+    pasangan pembungkus hanya dikupas bila isinya tanpa
+    kutip sama sekali (nama berlapis kutip dibiarkan apa
+    adanya, bukan dimutilasi), dan kutip tunggal hanya
+    dikupas bila berada di tepi nama (kutip di tengah
+    dibiarkan) (#288, #289).
+  - Mailnesia: CDATA kini dikenali di posisi mana pun di
+    dalam tag — spasi sebelum CDATA atau teks ekor
+    sesudahnya tidak lagi membocorkan markup CDATA mentah
+    ke tampilan isi email (#290).
+
 ## [0.12.10] - 2026-11-29
 
 ### Fixed
