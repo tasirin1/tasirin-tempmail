@@ -4,6 +4,21 @@ Semua perubahan penting proyek ini dicatat di berkas ini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 versi mengikuti [Semantic Versioning](https://semver.org/).
 
+## [0.12.12] - 2026-11-29
+
+### Fixed
+
+- Hasil audit ronde 12 (3 temuan terverifikasi, issue
+  #291–#293, semuanya Rendah — semuanya diperbaiki di rilis
+  ini. Area A bersih total dua ronde berturut-turut):
+  - Mailnesia: ekstraksi isi kini merangkai per segmen —
+    SEMUA seksi CDATA dibuka bungkusnya (termasuk enkode
+    terbelah yang wajib dipakai generator RSS untuk isi
+    ber-literal ]]>), dan teks di luar CDATA didekode
+    entitasnya seperti jalur non-CDATA (#291, #292).
+  - Tes CDATA #290 dilengkapi teks ekor sungguhan di
+    fixture-nya, sesuai klaim komentarnya (#293).
+
 ## [0.12.11] - 2026-11-29
 
 ### Fixed
