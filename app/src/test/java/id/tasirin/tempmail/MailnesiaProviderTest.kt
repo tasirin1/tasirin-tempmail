@@ -256,14 +256,18 @@ class MailnesiaProviderTest : TesZonaUtc() {
     }
 
     @Test
-    fun uraiRssCdataTakTertutupDiTitleTidakMengosongkanSaudara() {
-        // Issue #294 (regresi #291/#292): CDATA tak tertutup
-        // di title tidak boleh mengosongkan description dan
-        // pubDate item yang sama.
+    fun uraiRssCdataTakTertutupDiLuarItemTidakMenelanItem() {
+        // Issue #294 + lanjutannya: CDATA tak tertutup di
+        // LUAR item (judul kanal) tidak boleh menelan penutup
+        // item — pemindai item dan tagXml kini membatasi
+        // pindai CDATA ke wilayahnya sendiri. (CDATA tak
+        // tertutup di DALAM item yang sama memang ambigu dan
+        // item itu gugur utuh — sama di semua versi.)
         val feed = """
             <rss version="2.0"><channel>
+              <title><![CDATA[Kanal tak tertutup</title>
               <item>
-                <title><![CDATA[Judul tak tertutup</title>
+                <title>Subjek – a@b.com</title>
                 <link>https://mailnesia.com/mailbox/uji/777</link>
                 <description>isi bersih</description>
                 <pubDate>Wed, 25 Nov 2026 03:47:01 -0800</pubDate>
