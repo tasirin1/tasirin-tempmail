@@ -141,7 +141,17 @@ class MailnesiaProvider : MailProvider {
             while (true) {
                 val awal = body.indexOf("<item>", dari)
                 if (awal < 0) break
-                val akhir = body.indexOf("</item>", awal)
+                // Penutup item harus di LUAR CDATA (issue #278):
+                // isi email adalah CDATA yang bisa memuat literal
+                // "</item>" — kandidat di dalam CDATA yang belum
+                // tertutup dilewati.
+                var akhir = body.indexOf("</item>", awal)
+                while (akhir >= 0) {
+                    val cdataBuka = body.lastIndexOf("<![CDATA[", akhir)
+                    val cdataTutup = body.lastIndexOf("]]>", akhir)
+                    if (cdataBuka <= cdataTutup) break
+                    akhir = body.indexOf("</item>", akhir + 1)
+                }
                 if (akhir < 0) break
                 val blok = body.substring(awal, akhir)
                 dari = akhir + "</item>".length

@@ -152,4 +152,31 @@ class MailnesiaProviderTest : TesZonaUtc() {
         assertEquals(1, hasil.size)
         assertEquals("1234567890", hasil[0].first.id)
     }
+
+    @Test
+    fun uraiRssIsiMemuatLiteralItemTidakTerpotong() {
+        // Issue #278: literal </item> di dalam CDATA isi email
+        // bukan penutup item — item terbaca utuh dan feed
+        // sesudahnya tetap terurai.
+        val feed = """
+            <rss version="2.0"><channel>
+              <item>
+                <title>Dokumen XML – a@b.com</title>
+                <link>https://mailnesia.com/mailbox/uji/111</link>
+                <description><![CDATA[ contoh tag </item> di tengah isi ]]></description>
+                <pubDate>Wed, 25 Nov 2026 03:47:01 -0800</pubDate>
+              </item>
+              <item>
+                <title>Email kedua – a@b.com</title>
+                <link>https://mailnesia.com/mailbox/uji/222</link>
+                <description><![CDATA[ isi kedua ]]></description>
+                <pubDate>Wed, 25 Nov 2026 03:48:01 -0800</pubDate>
+              </item>
+            </channel></rss>
+        """.trimIndent()
+        val hasil = MailnesiaProvider.uraiRss(feed)
+        assertEquals(2, hasil.size)
+        assertTrue(hasil[0].second.text.contains("</item>"))
+        assertEquals("222", hasil[1].first.id)
+    }
 }
