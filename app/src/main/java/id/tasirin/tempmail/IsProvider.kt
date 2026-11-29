@@ -307,12 +307,19 @@ class IsProvider : MailProvider {
             // Pesan tanpa id TIDAK boleh runtuh ke id "0" bersama
             // (dedupe + cache isi bertabrakan) — pakai kunci pengganti
             // dari sidik isi, pola #42 di NowProvider (issue #111).
-            // Kursor delta hanya maju untuk id numerik sungguhan.
-            val idNum = m.optLong("id")
-            val idPesan = if (m.isNull("id")) {
-                TempMailApi.sidikTanpaId(dari + "|" + subjek + "|" + m.optString("body"))
-            } else {
-                idNum.toString()
+            // Id hadir tapi NON-numerik (mis. UUID) dipertahankan
+            // apa adanya (issue #274) — optLong akan meruntuhkan
+            // semuanya ke "0" bersama. Kursor delta hanya maju
+            // untuk id numerik sungguhan.
+            val idTeks = m.opt("id")?.toString()
+            val idNum = idTeks?.toLongOrNull() ?: 0L
+            val idPesan = when {
+                m.isNull("id") ->
+                    TempMailApi.sidikTanpaId(dari + "|" + subjek + "|" + m.optString("body"))
+                idTeks?.toLongOrNull() != null -> idNum.toString()
+                !idTeks.isNullOrBlank() -> idTeks
+                else ->
+                    TempMailApi.sidikTanpaId(dari + "|" + subjek + "|" + m.optString("body"))
             }
             if (idNum > kursorBaru) kursorBaru = idNum
             if (dikenalBatch.add(idPesan)) {
