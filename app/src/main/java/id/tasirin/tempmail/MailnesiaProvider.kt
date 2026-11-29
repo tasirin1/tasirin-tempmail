@@ -147,8 +147,13 @@ class MailnesiaProvider : MailProvider {
                 // tertutup dilewati.
                 var akhir = body.indexOf("</item>", awal)
                 while (akhir >= 0) {
-                    val cdataBuka = body.lastIndexOf("<![CDATA[", akhir)
-                    val cdataTutup = body.lastIndexOf("]]>", akhir)
+                    // Pindai CDATA dibatasi ke wilayah item ini
+                    // (lanjutan issue #294): CDATA tak tertutup
+                    // di luar item tidak menelan penutupnya.
+                    val bukaMentah = body.lastIndexOf("<![CDATA[", akhir)
+                    val tutupMentah = body.lastIndexOf("]]>", akhir)
+                    val cdataBuka = if (bukaMentah >= awal) bukaMentah else -1
+                    val cdataTutup = if (tutupMentah >= awal) tutupMentah else -1
                     if (cdataBuka <= cdataTutup) break
                     akhir = body.indexOf("</item>", akhir + 1)
                 }
