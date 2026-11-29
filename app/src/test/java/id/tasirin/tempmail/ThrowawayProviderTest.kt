@@ -38,6 +38,12 @@ class ThrowawayProviderTest : TesZonaUtc() {
             ThrowawayProvider.tampilPengirim("", "juliustasirin@gmail.com")
         )
         assertEquals("", ThrowawayProvider.tampilPengirim("", ""))
+        // Issue #287 (penjaga #277 terkunci tes): nama yang
+        // sama dengan alamat tidak tampil ganda.
+        assertEquals(
+            "otp@layanan.id",
+            ThrowawayProvider.tampilPengirim("otp@layanan.id", "otp@layanan.id")
+        )
     }
 
     @Test
