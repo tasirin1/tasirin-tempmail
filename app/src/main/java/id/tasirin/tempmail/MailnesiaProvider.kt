@@ -200,7 +200,18 @@ class MailnesiaProvider : MailProvider {
         // adanya; teks non-CDATA didekode entitasnya SATU lintasan
         // (pola issue #73/#123 — hasil decode tidak dipindai ulang).
         private fun tagXml(blok: String, tag: String): String {
-            val awal = blok.indexOf("<$tag>")
+            // Pencarian tag PEMBUKA juga sadar CDATA (issue
+            // #298): literal tag di dalam CDATA tag lain (mis.
+            // isi email yang menyebut <pubDate> secara literal)
+            // bukan tag sungguhan — kandidat di dalam CDATA
+            // yang belum tertutup dilewati.
+            var awal = blok.indexOf("<$tag>")
+            while (awal >= 0) {
+                val buka = blok.lastIndexOf("<![CDATA[", awal)
+                val tutup = blok.lastIndexOf("]]>", awal)
+                if (buka <= tutup) break
+                awal = blok.indexOf("<$tag>", awal + 1)
+            }
             if (awal < 0) return ""
             val mulai = awal + tag.length + 2
             // Isi CDATA dicari penutupnya SESUDAH terminator

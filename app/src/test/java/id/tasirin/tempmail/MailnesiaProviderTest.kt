@@ -301,4 +301,26 @@ class MailnesiaProviderTest : TesZonaUtc() {
         assertEquals("888", hasil[0].first.id)
         assertEquals("isi utuh", hasil[0].second.text)
     }
+
+    @Test
+    fun uraiRssLiteralTagDiDalamCdataBukanTagSungguhan() {
+        // Issue #298: literal <pubDate> di dalam CDATA
+        // description bukan tanggal sungguhan; literal <link>
+        // di dalam CDATA title bukan tautan sungguhan.
+        val feed = """
+            <rss version="2.0"><channel>
+              <item>
+                <title><![CDATA[ Bahas <link>https://contoh.id/123</link> – a@b.com]]></title>
+                <link>https://mailnesia.com/mailbox/uji/999</link>
+                <description><![CDATA[contoh format <pubDate>Kemarin</pubDate> di RSS]]></description>
+                <pubDate>Wed, 25 Nov 2026 03:47:01 -0800</pubDate>
+              </item>
+            </channel></rss>
+        """.trimIndent()
+        val hasil = MailnesiaProvider.uraiRss(feed)
+        assertEquals(1, hasil.size)
+        assertEquals("999", hasil[0].first.id)
+        assertTrue(hasil[0].first.time.isNotBlank())
+        assertTrue(hasil[0].second.text.contains("contoh format"))
+    }
 }
