@@ -204,4 +204,25 @@ class MailnesiaProviderTest : TesZonaUtc() {
         assertTrue(hasil[0].second.text.contains("</description>"))
         assertTrue(!hasil[0].second.text.contains("<![CDATA["))
     }
+
+    @Test
+    fun uraiRssCdataTidakPadaPosisiPersisTidakBocor() {
+        // Issue #290: spasi sebelum CDATA dan teks ekor
+        // sesudahnya tidak membocorkan markup CDATA mentah.
+        val feed = """
+            <rss version="2.0"><channel>
+              <item>
+                <title>Spasi dulu – a@b.com</title>
+                <link>https://mailnesia.com/mailbox/uji/444</link>
+                <description> <![CDATA[ isi berspasi ]]></description>
+                <pubDate>Wed, 25 Nov 2026 03:47:01 -0800</pubDate>
+              </item>
+            </channel></rss>
+        """.trimIndent()
+        val hasil = MailnesiaProvider.uraiRss(feed)
+        assertEquals(1, hasil.size)
+        assertTrue(hasil[0].second.text.contains("isi berspasi"))
+        assertTrue(!hasil[0].second.text.contains("<![CDATA["))
+        assertTrue(!hasil[0].second.text.contains("]]>"))
+    }
 }

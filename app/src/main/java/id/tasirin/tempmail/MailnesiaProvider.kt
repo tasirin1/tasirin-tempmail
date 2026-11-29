@@ -201,18 +201,34 @@ class MailnesiaProvider : MailProvider {
             // Isi CDATA dicari penutupnya SESUDAH terminator
             // CDATA (issue #286): literal tag penutup di dalam
             // isi email (mis. "</description>") tidak memotong
-            // dan prefix CDATA tidak bocor mentah.
-            val akhir = if (blok.startsWith("<![CDATA[", mulai)) {
-                val tutupCdata = blok.indexOf("]]>", mulai)
+            // dan prefix CDATA tidak bocor mentah. CDATA boleh
+            // mulai di posisi mana pun di dalam tag (issue
+            // #290): spasi sebelum CDATA atau teks ekor
+            // sesudahnya tidak membocorkan markup mentah.
+            val cdataDi = blok.indexOf("<![CDATA[", mulai)
+            val akhirNaif = blok.indexOf("</$tag>", mulai)
+            val akhir = if (cdataDi >= 0 && (akhirNaif < 0 || cdataDi < akhirNaif)) {
+                val tutupCdata = blok.indexOf("]]>", cdataDi)
                 if (tutupCdata < 0) return ""
                 blok.indexOf("</$tag>", tutupCdata + "]]>".length)
             } else {
-                blok.indexOf("</$tag>", mulai)
+                akhirNaif
             }
             if (akhir < 0) return ""
             val mentah = blok.substring(mulai, akhir)
-            return if (mentah.startsWith("<![CDATA[") && mentah.endsWith("]]>")) {
-                mentah.substring("<![CDATA[".length, mentah.length - "]]>".length)
+            val cdataRel = mentah.indexOf("<![CDATA[")
+            return if (cdataRel >= 0) {
+                val tutupRel = mentah.indexOf("]]>", cdataRel)
+                if (tutupRel < 0) {
+                    decodeEntitas(mentah)
+                } else {
+                    val depan = mentah.substring(0, cdataRel)
+                    val isi = mentah.substring(
+                        cdataRel + "<![CDATA[".length, tutupRel
+                    )
+                    val ekor = mentah.substring(tutupRel + "]]>".length)
+                    (if (depan.isBlank()) "" else depan) + isi + ekor
+                }
             } else {
                 decodeEntitas(mentah)
             }
