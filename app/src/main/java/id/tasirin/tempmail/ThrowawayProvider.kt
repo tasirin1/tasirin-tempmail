@@ -245,7 +245,10 @@ class ThrowawayProvider : MailProvider {
         internal fun tampilPengirim(nama: String, alamat: String): String {
             val n = nama.trim()
             val a = alamat.trim()
-            return if (n.isNotBlank() && a.isNotBlank()) "$n <$a>" else a.ifBlank { n }
+            // Penjaga nama == alamat (issue #277, sejajar
+            // Restmail/Catchmail): jangan tampil ganda
+            // "a@b.com <a@b.com>".
+            return if (n.isNotBlank() && a.isNotBlank() && n != a) "$n <$a>" else a.ifBlank { n }
         }
 
         // "2026-11-28T21:10:50.943931+00:00" (ISO 8601 dari API) ->
