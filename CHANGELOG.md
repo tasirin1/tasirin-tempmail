@@ -4,6 +4,43 @@ Semua perubahan penting proyek ini dicatat di berkas ini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 versi mengikuti [Semantic Versioning](https://semver.org/).
 
+## [0.12.10] - 2026-11-29
+
+### Fixed
+
+- Hasil audit ronde 10 (8 temuan terverifikasi, issue
+  #280–#287, semuanya Rendah — semuanya diperbaiki di rilis
+  ini; 1 dugaan dibatalkan: CDATA tak tertutup yang menelan
+  item dinilai pertukaran yang dapat diterima, tidak lebih
+  buruk dari perilaku lama):
+  - Konsistensi salinan-pemenang: di tempmail.now dedupe
+    kini berjalan SEBELUM cache isi dibangun, dan di
+    tempmail.is isi hanya dicatat untuk kemunculan pertama
+    id — baris di daftar dan detail yang dibuka selalu
+    salinan yang sama (#280, #281).
+  - Parser RSS Mailnesia: ekstraksi tag kini sadar CDATA
+    juga — literal "</description>" di dalam isi email
+    tidak lagi memotong isi dan membocorkan prefix CDATA
+    mentah (#286).
+  - Catchmail: kutip tepi tunggal yang tak berpasangan
+    pada nama pengirim kini dikupas (pasangan internal
+    seperti Bank "BCA" tetap utuh) (#284); kurung kosong
+    tanpa nama tidak lagi bocor sebagai teks "<>" (#285).
+  - Penjaga nama-sama-dengan-alamat ThrowawayMail kini
+    terkunci tes unit (#287).
+
+### Changed
+
+- Workflow Build: pemicu push dibatasi ke branch main —
+  PR dari branch di repo sendiri (termasuk semua PR
+  Dependabot) tidak lagi menjalankan build yang sama dua
+  kali; PR tetap tercakup pemicu pull_request (#283).
+
+### Removed
+
+- DropMailProvider.waktuLokal yang yatim sejak #205
+  dihapus beserta tesnya, menyusul kelas #261/#271 (#282).
+
 ## [0.12.9] - 2026-11-29
 
 ### Fixed
