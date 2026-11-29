@@ -510,8 +510,11 @@ class OtpExtractorTest {
         // Issue #295: nomor 9 digit yang dimulai tepat 6 digit
         // sebelum titik potong 20.000 tidak boleh terbaca
         // sebagai OTP dari potongan pertamanya.
-        val pengisi = "a".repeat(19_994)
-        val teks = pengisi + "123456789 ekor teks"
+        // Issue #297: deretan angka diawali SPASI (batas kata
+        // sungguhan) — tanpa itu pola6 memang tidak bisa cocok
+        // menempel huruf dan tesnya tidak berdaya beda.
+        val pengisi = "a".repeat(19_993)
+        val teks = pengisi + " 123456789 ekor teks"
         assertNull(OtpExtractor.extract(teks))
         // Kontrol: OTP berkonteks sebelum titik potong tetap
         // ditemukan walau teksnya panjang.
