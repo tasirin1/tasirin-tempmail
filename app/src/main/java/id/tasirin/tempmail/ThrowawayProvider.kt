@@ -150,7 +150,9 @@ class ThrowawayProvider : MailProvider {
             )
         }
         mentah.sortByDescending { it.first }
-        return mentah.map { it.second }
+        // Satu id satu baris (issue #270, menyusul #263):
+        // sesudah pengurutan, kemunculan pertama = yang terbaru.
+        return mentah.map { it.second }.distinctBy { it.id }
     }
 
     override fun fetchDetail(alamat: String, item: MailItem): MailDetail = synchronized(kunciSesi) {
