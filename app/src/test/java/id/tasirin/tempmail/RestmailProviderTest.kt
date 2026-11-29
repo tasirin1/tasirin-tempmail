@@ -41,18 +41,4 @@ class RestmailProviderTest : TesZonaUtc() {
         }
     }
 
-    @Test
-    fun waktuLokalDariIsoZulu() {
-        // Stempel persis email uji sungguhan 2026-11-29
-        // (21:10 UTC = 04:10 WIB); harinya tetap 2026-11-28 UTC.
-        val teks = RestmailProvider.waktuLokal("2026-11-28T21:10:49.000Z")
-        assertTrue(teks.matches(Regex("\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}")))
-        assertTrue(teks.startsWith("2026-11-28"))
-    }
-
-    @Test
-    fun waktuLokalTidakSahKosong() {
-        assertEquals("", RestmailProvider.waktuLokal(""))
-        assertEquals("", RestmailProvider.waktuLokal("bukan tanggal"))
-    }
 }

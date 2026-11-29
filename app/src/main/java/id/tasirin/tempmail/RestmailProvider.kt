@@ -175,12 +175,5 @@ class RestmailProvider : MailProvider {
                 alamat.ifBlank { nama }
             }
         }
-
-        // "2026-11-28T21:10:49.000Z" (ISO 8601 Zulu dari API) ->
-        // "yyyy-MM-dd HH:mm" zona waktu perangkat. Pecahan detik
-        // dipotong ke milidetik dulu (parser ketat menolak pecahan
-        // lebih panjang — pelajaran CI v0.11.0). internal supaya
-        // terkunci tes unit. Nilai tidak sah menghasilkan teks kosong.
-        internal fun waktuLokal(iso: String): String = WaktuIso.urai(iso)
     }
 }
