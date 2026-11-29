@@ -65,6 +65,17 @@ class CatchmailProviderTest : TesZonaUtc() {
             CatchmailProvider.bersihkanPengirim("Nama Tampil <a@b.com>")
         )
         assertEquals("a@b.com", CatchmailProvider.bersihkanPengirim("a@b.com"))
+        // Issue #275: kutip penutup nama tanpa kutip pembuka utuh.
+        assertEquals(
+            "Bank \"BCA\" <a@b.com>",
+            CatchmailProvider.bersihkanPengirim("Bank \"BCA\" <a@b.com>")
+        )
+        assertEquals(
+            "Nama <a@b.com>",
+            CatchmailProvider.bersihkanPengirim("\"Nama\" <a@b.com>")
+        )
+        // Issue #276: alamat kosong di kurung -> nama saja.
+        assertEquals("Sistem", CatchmailProvider.bersihkanPengirim("Sistem <>"))
         assertEquals("", CatchmailProvider.bersihkanPengirim(""))
     }
 
