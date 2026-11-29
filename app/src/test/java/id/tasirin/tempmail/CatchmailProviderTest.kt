@@ -59,8 +59,9 @@ class CatchmailProviderTest : TesZonaUtc() {
             "juliustasirin@gmail.com",
             CatchmailProvider.bersihkanPengirim("<juliustasirin@gmail.com>")
         )
+        // Issue #272: nama tampil dipertahankan (konvensi #182).
         assertEquals(
-            "a@b.com",
+            "Nama Tampil <a@b.com>",
             CatchmailProvider.bersihkanPengirim("Nama Tampil <a@b.com>")
         )
         assertEquals("a@b.com", CatchmailProvider.bersihkanPengirim("a@b.com"))

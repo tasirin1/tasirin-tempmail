@@ -128,14 +128,23 @@ class CatchmailProvider : MailProvider {
         private val DOMAINS = listOf("catchmail.io", "mailistry.com", "zeppost.com")
         private const val BASE = "https://api.catchmail.io/api/v1"
 
-        // "from" API berbentuk "<a@b.com>" atau "Nama <a@b.com>" —
-        // ambil alamat di dalam kurung sudut bila ada, selain itu
-        // pakai teks apa adanya. internal supaya terkunci tes unit.
+        // "from" API berbentuk "<a@b.com>" atau "Nama <a@b.com>".
+        // Nama tampil DIPERTAHANKAN sesuai konvensi #182 (issue
+        // #272): bentuk bernama dinormalkan "Nama <a@b.com>",
+        // bentuk tanpa nama cukup alamatnya, selain itu teks apa
+        // adanya. internal supaya terkunci tes unit.
         internal fun bersihkanPengirim(mentah: String): String {
             val t = mentah.trim()
             val awal = t.indexOf('<')
             val akhir = t.indexOf('>', awal + 1)
-            return if (awal >= 0 && akhir > awal) t.substring(awal + 1, akhir).trim() else t
+            if (awal < 0 || akhir <= awal) return t
+            val alamat = t.substring(awal + 1, akhir).trim()
+            val nama = t.substring(0, awal).trim().trim('"')
+            return if (nama.isNotBlank() && nama != alamat) {
+                "$nama <$alamat>"
+            } else {
+                alamat
+            }
         }
 
         // "2026-11-28T14:03:49.753000+00:00" (ISO 8601 dari API) ->
