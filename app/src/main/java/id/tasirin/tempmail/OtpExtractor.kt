@@ -93,7 +93,19 @@ object OtpExtractor {
     fun extract(teksMentah: String): String? {
         if (teksMentah.isBlank()) return null
         val teks = if (teksMentah.length > BATAS_PINDAI) {
-            teksMentah.substring(0, BATAS_PINDAI)
+            var potong = BATAS_PINDAI
+            // Deretan angka yang MENYEBERANGI titik potong
+            // dibuang utuh (issue #295): ujung potongan adalah
+            // batas kata palsu yang bisa membaca 6 digit
+            // pertama nomor panjang sebagai OTP.
+            if (teksMentah[potong].isDigit() &&
+                teksMentah[potong - 1].isDigit()
+            ) {
+                while (potong > 0 && teksMentah[potong - 1].isDigit()) {
+                    potong--
+                }
+            }
+            teksMentah.substring(0, potong)
         } else {
             teksMentah
         }

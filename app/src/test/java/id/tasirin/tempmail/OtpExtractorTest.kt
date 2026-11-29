@@ -504,4 +504,19 @@ class OtpExtractorTest {
             OtpExtractor.extract("Kode verifikasi\nEnter 4455; point the scanner at the QR")
         )
     }
+
+    @Test
+    fun nomorPanjangMenyeberangiBatasPindaiTidakJadiOtp() {
+        // Issue #295: nomor 9 digit yang dimulai tepat 6 digit
+        // sebelum titik potong 20.000 tidak boleh terbaca
+        // sebagai OTP dari potongan pertamanya.
+        val pengisi = "a".repeat(19_994)
+        val teks = pengisi + "123456789 ekor teks"
+        assertNull(OtpExtractor.extract(teks))
+        // Kontrol: OTP berkonteks sebelum titik potong tetap
+        // ditemukan walau teksnya panjang.
+        val teks2 = "kode verifikasi 445566 berlaku 5 menit. " +
+            "b".repeat(20_100)
+        assertEquals("445566", OtpExtractor.extract(teks2))
+    }
 }
