@@ -225,4 +225,30 @@ class MailnesiaProviderTest : TesZonaUtc() {
         assertTrue(!hasil[0].second.text.contains("<![CDATA["))
         assertTrue(!hasil[0].second.text.contains("]]>"))
     }
+
+    @Test
+    fun uraiRssCdataTerbelahDanEntitasDiLuarCdata() {
+        // Issue #291: enkode CDATA terbelah untuk isi
+        // ber-literal ]]> — kedua seksi dibuka, hasil
+        // gabungannya memuat ]]> apa adanya tanpa markup.
+        // Issue #292: teks ber-entitas di luar CDATA ikut
+        // terdecode.
+        val feed = """
+            <rss version="2.0"><channel>
+              <item>
+                <title>Teknis – a@b.com</title>
+                <link>https://mailnesia.com/mailbox/uji/555</link>
+                <description>Tom &amp; Jerry <![CDATA[bagian ]]]]><![CDATA[> sambung]]></description>
+                <pubDate>Wed, 25 Nov 2026 03:47:01 -0800</pubDate>
+              </item>
+            </channel></rss>
+        """.trimIndent()
+        val hasil = MailnesiaProvider.uraiRss(feed)
+        assertEquals(1, hasil.size)
+        val teks = hasil[0].second.text
+        assertTrue(teks.contains("Tom & Jerry"))
+        assertTrue(teks.contains("bagian ]]> sambung"))
+        assertTrue(!teks.contains("<![CDATA["))
+        assertTrue(!teks.contains("&amp;"))
+    }
 }

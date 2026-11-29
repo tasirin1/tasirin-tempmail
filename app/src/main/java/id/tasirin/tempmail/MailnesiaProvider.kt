@@ -205,33 +205,38 @@ class MailnesiaProvider : MailProvider {
             // mulai di posisi mana pun di dalam tag (issue
             // #290): spasi sebelum CDATA atau teks ekor
             // sesudahnya tidak membocorkan markup mentah.
-            val cdataDi = blok.indexOf("<![CDATA[", mulai)
-            val akhirNaif = blok.indexOf("</$tag>", mulai)
-            val akhir = if (cdataDi >= 0 && (akhirNaif < 0 || cdataDi < akhirNaif)) {
-                val tutupCdata = blok.indexOf("]]>", cdataDi)
-                if (tutupCdata < 0) return ""
-                blok.indexOf("</$tag>", tutupCdata + "]]>".length)
-            } else {
-                akhirNaif
+            var akhir = blok.indexOf("</$tag>", mulai)
+            while (akhir >= 0) {
+                val bukaT = blok.lastIndexOf("<![CDATA[", akhir)
+                val tutupT = blok.lastIndexOf("]]>", akhir)
+                if (bukaT <= tutupT) break
+                akhir = blok.indexOf("</$tag>", akhir + 1)
             }
             if (akhir < 0) return ""
             val mentah = blok.substring(mulai, akhir)
-            val cdataRel = mentah.indexOf("<![CDATA[")
-            return if (cdataRel >= 0) {
-                val tutupRel = mentah.indexOf("]]>", cdataRel)
-                if (tutupRel < 0) {
-                    decodeEntitas(mentah)
-                } else {
-                    val depan = mentah.substring(0, cdataRel)
-                    val isi = mentah.substring(
-                        cdataRel + "<![CDATA[".length, tutupRel
-                    )
-                    val ekor = mentah.substring(tutupRel + "]]>".length)
-                    (if (depan.isBlank()) "" else depan) + isi + ekor
+            if (!mentah.contains("<![CDATA[")) return decodeEntitas(mentah)
+            // Rangkai per segmen (issue #291/#292): teks di luar
+            // CDATA didekode entitasnya, isi CDATA apa adanya,
+            // dan SEMUA seksi CDATA dibuka bungkusnya (enkode
+            // terbelah untuk isi ber-literal ]]>).
+            val sb = StringBuilder()
+            var pos = 0
+            while (true) {
+                val buka = mentah.indexOf("<![CDATA[", pos)
+                if (buka < 0) {
+                    sb.append(decodeEntitas(mentah.substring(pos)))
+                    break
                 }
-            } else {
-                decodeEntitas(mentah)
+                sb.append(decodeEntitas(mentah.substring(pos, buka)))
+                val tutup = mentah.indexOf("]]>", buka)
+                if (tutup < 0) {
+                    sb.append(decodeEntitas(mentah.substring(buka)))
+                    break
+                }
+                sb.append(mentah.substring(buka + "<![CDATA[".length, tutup))
+                pos = tutup + "]]>".length
             }
+            return sb.toString()
         }
 
         private val reEntitasXml = Regex("&(#\\d+|#[xX][0-9a-fA-F]+|lt|gt|quot|apos|amp);")
