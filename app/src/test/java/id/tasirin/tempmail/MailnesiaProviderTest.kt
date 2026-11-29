@@ -214,7 +214,7 @@ class MailnesiaProviderTest : TesZonaUtc() {
               <item>
                 <title>Spasi dulu – a@b.com</title>
                 <link>https://mailnesia.com/mailbox/uji/444</link>
-                <description> <![CDATA[ isi berspasi ]]></description>
+                <description> <![CDATA[ isi berspasi ]]> ekor teks</description>
                 <pubDate>Wed, 25 Nov 2026 03:47:01 -0800</pubDate>
               </item>
             </channel></rss>
@@ -222,6 +222,9 @@ class MailnesiaProviderTest : TesZonaUtc() {
         val hasil = MailnesiaProvider.uraiRss(feed)
         assertEquals(1, hasil.size)
         assertTrue(hasil[0].second.text.contains("isi berspasi"))
+        // Issue #293: teks ekor sesudah CDATA sungguh ada di
+        // fixture dan ikut tampil bersih.
+        assertTrue(hasil[0].second.text.contains("ekor teks"))
         assertTrue(!hasil[0].second.text.contains("<![CDATA["))
         assertTrue(!hasil[0].second.text.contains("]]>"))
     }
