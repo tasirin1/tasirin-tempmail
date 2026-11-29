@@ -67,4 +67,23 @@ class WaktuIsoTest : TesZonaUtc() {
         assertEquals("2026-11-29 06:10", WaktuIso.urai("2026-11-29 06:10:49"))
         assertEquals("2026-11-29 06:10", WaktuIso.urai("2026-11-29 06:10"))
     }
+
+    @Test
+    fun bentukSpasiDibacaLokalPerangkat() {
+        // Issue #268: pola spasi ditafsir sebagai waktu LOKAL
+        // perangkat (bukan UTC). Zona dipindah ke Asia/Jakarta
+        // di dalam tes ini saja supaya tafsirnya terbedakan
+        // dari patokan UTC kelas dasar.
+        val jakarta = java.util.TimeZone.getTimeZone("Asia/Jakarta")
+        java.util.TimeZone.setDefault(jakarta)
+        try {
+            // 06:10:49 di Jakarta = 23:10:49Z hari sebelumnya.
+            val kal = java.util.Calendar.getInstance(jakarta)
+            kal.set(2026, 10, 29, 6, 10, 49)
+            kal.set(java.util.Calendar.MILLISECOND, 0)
+            assertEquals(kal.timeInMillis, WaktuIso.keEpochMillis("2026-11-29 06:10:49"))
+        } finally {
+            java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone("UTC"))
+        }
+    }
 }
