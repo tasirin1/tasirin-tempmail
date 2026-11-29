@@ -143,7 +143,7 @@ class MailnesiaProviderTest : TesZonaUtc() {
               <item>
                 <title>Kode 111111 – a@b.com</title>
                 <link>https://mailnesia.com/mailbox/uji/1234567890</link>
-                <description><![CDATA[ isi pertama ]]></description>
+                <description><![CDATA[ isi KEDUA yang berbeda ]]></description>
                 <pubDate>Wed, 25 Nov 2026 03:47:01 -0800</pubDate>
               </item>
             </channel></rss>
@@ -151,6 +151,10 @@ class MailnesiaProviderTest : TesZonaUtc() {
         val hasil = MailnesiaProvider.uraiRss(feed)
         assertEquals(1, hasil.size)
         assertEquals("1234567890", hasil[0].first.id)
+        // Issue #279: kedua salinan kini BERBEDA isi — yang
+        // menang harus kemunculan pertama, bukan terakhir.
+        assertTrue(hasil[0].second.text.contains("isi pertama"))
+        assertTrue(!hasil[0].second.text.contains("KEDUA"))
     }
 
     @Test
