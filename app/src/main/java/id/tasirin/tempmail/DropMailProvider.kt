@@ -246,10 +246,5 @@ class DropMailProvider : MailProvider {
 
     companion object {
         private const val BASE = "https://dropmail.me"
-
-        // "2026-11-25T11:43:07+00:00" (ISO 8601 dari GraphQL) ->
-        // "yyyy-MM-dd HH:mm" zona waktu perangkat. internal supaya
-        // terkunci tes unit. Nilai tidak sah menghasilkan teks kosong.
-        internal fun waktuLokal(iso: String): String = WaktuIso.urai(iso)
     }
 }

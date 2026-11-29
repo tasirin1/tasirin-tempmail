@@ -30,18 +30,4 @@ class DropMailProviderTest : TesZonaUtc() {
         }
     }
 
-    @Test
-    fun waktuLokalDariIsoGraphql() {
-        // Stempel email uji sungguhan (2026-11-25 11:43 UTC).
-        val teks = DropMailProvider.waktuLokal("2026-11-25T11:43:07+00:00")
-        assertTrue(teks.matches(Regex("\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}")))
-        assertTrue(teks.startsWith("2026-11-25"))
-    }
-
-    @Test
-    fun waktuLokalTidakSahKosong() {
-        assertEquals("", DropMailProvider.waktuLokal(""))
-        assertEquals("", DropMailProvider.waktuLokal("besok"))
-        assertEquals("", DropMailProvider.waktuLokal("2026-13-45T99:99:99+00:00"))
-    }
 }
