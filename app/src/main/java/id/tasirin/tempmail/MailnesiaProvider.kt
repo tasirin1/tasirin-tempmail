@@ -198,7 +198,17 @@ class MailnesiaProvider : MailProvider {
             val awal = blok.indexOf("<$tag>")
             if (awal < 0) return ""
             val mulai = awal + tag.length + 2
-            val akhir = blok.indexOf("</$tag>", mulai)
+            // Isi CDATA dicari penutupnya SESUDAH terminator
+            // CDATA (issue #286): literal tag penutup di dalam
+            // isi email (mis. "</description>") tidak memotong
+            // dan prefix CDATA tidak bocor mentah.
+            val akhir = if (blok.startsWith("<![CDATA[", mulai)) {
+                val tutupCdata = blok.indexOf("]]>", mulai)
+                if (tutupCdata < 0) return ""
+                blok.indexOf("</$tag>", tutupCdata + "]]>".length)
+            } else {
+                blok.indexOf("</$tag>", mulai)
+            }
             if (akhir < 0) return ""
             val mentah = blok.substring(mulai, akhir)
             return if (mentah.startsWith("<![CDATA[") && mentah.endsWith("]]>")) {

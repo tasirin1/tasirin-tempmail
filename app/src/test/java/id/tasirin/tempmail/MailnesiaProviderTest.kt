@@ -183,4 +183,25 @@ class MailnesiaProviderTest : TesZonaUtc() {
         assertTrue(hasil[0].second.text.contains("</item>"))
         assertEquals("222", hasil[1].first.id)
     }
+
+    @Test
+    fun uraiRssIsiMemuatLiteralDescriptionTidakTerpotong() {
+        // Issue #286: literal </description> di dalam CDATA
+        // isi bukan penutup tag — isi utuh dan prefix CDATA
+        // tidak bocor mentah.
+        val feed = """
+            <rss version="2.0"><channel>
+              <item>
+                <title>Dokumen XML – a@b.com</title>
+                <link>https://mailnesia.com/mailbox/uji/333</link>
+                <description><![CDATA[ bahas tag </description> di isi ]]></description>
+                <pubDate>Wed, 25 Nov 2026 03:47:01 -0800</pubDate>
+              </item>
+            </channel></rss>
+        """.trimIndent()
+        val hasil = MailnesiaProvider.uraiRss(feed)
+        assertEquals(1, hasil.size)
+        assertTrue(hasil[0].second.text.contains("</description>"))
+        assertTrue(!hasil[0].second.text.contains("<![CDATA["))
+    }
 }
