@@ -382,9 +382,11 @@ object OtpExtractor {
     private val pemisahSatuan = setOf(',', ':', ';', '(', '—', '–')
 
     // Kata satuan yang membuktikan angka sebelumnya adalah
-    // jumlah, bukan kode (issue #242).
+    // jumlah, bukan kode (issue #242). "point" tunggal TIDAK
+    // ikut: dwifungsi kata kerja ("point the scanner..."),
+    // sejajar keputusan #247 untuk type/input (issue #266).
     private val kataSatuanBukanKode = setOf(
-        "poin", "points", "point", "rupiah", "diskon", "discount",
+        "poin", "points", "rupiah", "diskon", "discount",
         "cashback", "persen", "percent"
     )
 

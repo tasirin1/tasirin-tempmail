@@ -494,4 +494,14 @@ class OtpExtractorTest {
             OtpExtractor.extract("Kode verifikasi\nGunakan 4455. 100 poin menanti Anda")
         )
     }
+
+    @Test
+    fun kataKerjaPointTidakMenelanKode() {
+        // Issue #266: "point" kata kerja sesudah pemisah bukan
+        // satuan — kode tetap tertangkap.
+        assertEquals(
+            "4455",
+            OtpExtractor.extract("Kode verifikasi\nEnter 4455; point the scanner at the QR")
+        )
+    }
 }
