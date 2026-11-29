@@ -76,6 +76,14 @@ class CatchmailProviderTest : TesZonaUtc() {
         )
         // Issue #276: alamat kosong di kurung -> nama saja.
         assertEquals("Sistem", CatchmailProvider.bersihkanPengirim("Sistem <>"))
+        // Issue #284: kutip tepi tunggal tak berpasangan dikupas.
+        assertEquals(
+            "Bank BCA <a@b.com>",
+            CatchmailProvider.bersihkanPengirim("\"Bank BCA <a@b.com>")
+        )
+        assertEquals("a@b.com", CatchmailProvider.bersihkanPengirim("\" <a@b.com>"))
+        // Issue #285: kurung kosong tanpa nama -> kosong.
+        assertEquals("", CatchmailProvider.bersihkanPengirim("<>"))
         assertEquals("", CatchmailProvider.bersihkanPengirim(""))
     }
 

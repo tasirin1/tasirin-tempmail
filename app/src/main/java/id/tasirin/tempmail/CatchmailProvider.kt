@@ -141,18 +141,24 @@ class CatchmailProvider : MailProvider {
             val alamat = t.substring(awal + 1, akhir).trim()
             // Kupas HANYA pasangan kutip yang cocok (issue #275):
             // trim('"') membuang juga kutip penutup nama yang
-            // tidak diawali kutip (Bank "BCA" rusak).
+            // tidak diawali kutip (Bank "BCA" rusak). Kutip tepi
+            // TUNGGAL yang tak berpasangan ikut dikupas (issue
+            // #284) — dibedakan dari pasangan internal lewat
+            // hitungan kutip di nama.
             val namaMentah = t.substring(0, awal).trim()
-            val nama = if (namaMentah.length >= 2 &&
-                namaMentah.first() == '"' && namaMentah.last() == '"'
-            ) {
-                namaMentah.substring(1, namaMentah.length - 1).trim()
-            } else {
-                namaMentah
+            val nama = when {
+                namaMentah.length >= 2 &&
+                    namaMentah.first() == '"' && namaMentah.last() == '"' ->
+                    namaMentah.substring(1, namaMentah.length - 1).trim()
+                namaMentah.count { it == '"' } == 1 ->
+                    namaMentah.replace("\"", "").trim()
+                else -> namaMentah
             }
             // Alamat kosong di dalam kurung: tampilkan nama saja,
-            // jangan "Nama <>" (issue #276).
-            if (alamat.isBlank()) return nama.ifBlank { t }
+            // jangan "Nama <>" (issue #276); nama pun kosong ->
+            // kosong, jangan bocorkan teks mentah "<>" (issue
+            // #285).
+            if (alamat.isBlank()) return nama
             return if (nama.isNotBlank() && nama != alamat) {
                 "$nama <$alamat>"
             } else {
